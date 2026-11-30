@@ -322,11 +322,18 @@ const deleteAccount = async (req, res) => {
     /*
      * Check for an ongoing rental.
      *
-     * Only active rental items matter here.
+     * Only items that are still "active" AND have not yet
+     * expired count. Expired items that have not been
+     * refreshed to "expired" yet must not trigger the warning.
      */
     const activeRental = await Rental.findOne({
       userId,
-      "items.status": "active",
+      items: {
+        $elemMatch: {
+          status: "active",
+          expiresAt: { $gt: new Date() },
+        },
+      },
     });
 
     /*
@@ -344,6 +351,14 @@ const deleteAccount = async (req, res) => {
     }
 
     /*
+     * CollectionMovie documents belong to a collection (collectionId),
+     * not directly to a user, so find this user's collections first.
+     */
+    const userCollections = await Collection.find({ userId }).select("_id");
+
+    const collectionIds = userCollections.map((collection) => collection._id);
+
+    /*
      * User has passed all confirmations.
      * Delete all CineLend-owned data.
      *
@@ -355,7 +370,7 @@ const deleteAccount = async (req, res) => {
       Cart.deleteMany({ userId }),
       Like.deleteMany({ userId }),
       Comment.deleteMany({ userId }),
-      CollectionMovie.deleteMany({ userId }),
+      CollectionMovie.deleteMany({ collectionId: { $in: collectionIds } }),
       Collection.deleteMany({ userId }),
       User.findByIdAndDelete(userId),
     ]);

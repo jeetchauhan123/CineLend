@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import "./RentalPanel.css";
 
+// Must match the server-side limit in Backend/utils/pricing.js
+const MAX_CUSTOM_DAYS = 730;
+
 const RentalPanel = ({ target, onClose, onContinue }) => {
   const [selectedPackageId, setSelectedPackageId] = useState(null);
   const [showCustom, setShowCustom] = useState(false);
@@ -32,8 +35,12 @@ const RentalPanel = ({ target, onClose, onContinue }) => {
 
   const customDaysNumber = Number(customDays);
 
-  const isCustomValid =
+  const isCustomWholeNumber =
     Number.isInteger(customDaysNumber) && customDaysNumber > 0;
+
+  const isOverLimit = isCustomWholeNumber && customDaysNumber > MAX_CUSTOM_DAYS;
+
+  const isCustomValid = isCustomWholeNumber && !isOverLimit;
 
   const customSinglePrice = isCustomValid
     ? baseDailyPrice * customDaysNumber
@@ -309,6 +316,7 @@ const RentalPanel = ({ target, onClose, onContinue }) => {
                     id="custom-days"
                     type="number"
                     min="1"
+                    max={MAX_CUSTOM_DAYS}
                     step="1"
                     value={customDays}
                     onChange={(event) => setCustomDays(event.target.value)}
@@ -319,10 +327,16 @@ const RentalPanel = ({ target, onClose, onContinue }) => {
                   <span>days</span>
                 </div>
 
-                <p>
-                  Enter the number of days you want to keep
-                  {isSingle ? " this movie" : " each movie"}.
-                </p>
+                {isOverLimit ? (
+                  <p role="alert" style={{ color: "#ef4444" }}>
+                    The maximum rental duration is {MAX_CUSTOM_DAYS} days.
+                  </p>
+                ) : (
+                  <p>
+                    Enter the number of days you want to keep
+                    {isSingle ? " this movie" : " each movie"}.
+                  </p>
+                )}
               </div>
 
               {isCustomValid && (

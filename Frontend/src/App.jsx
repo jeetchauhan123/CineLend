@@ -9,23 +9,25 @@ import { useTheme } from "./context/ThemeContext";
 
 import "./App.css";
 
+// Show onboarding only if the user has no saved preferences yet.
+// Read once, before the first render, so returning users never see a flash.
+const shouldShowOnboarding = () => {
+  try {
+    return !localStorage.getItem("pref");
+  } catch {
+    return true;
+  }
+};
+
 function App() {
   const location = useLocation();
-  const [showOnboarding, setShowOnboarding] = useState(true);
+  const [showOnboarding, setShowOnboarding] = useState(shouldShowOnboarding);
 
   const { darkMode, setDarkMode } = useTheme();
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname]);
-
-  useEffect(() => {
-    const pref = localStorage.getItem("pref");
-
-    if (pref) {
-      setShowOnboarding(false);
-    }
-  }, []);
 
   return (
     <div>

@@ -28,6 +28,10 @@ export const SORT_OPTIONS = [
     label: "Recently Released",
   },
   {
+    value: "updated",
+    label: "Recently Updated",
+  },
+  {
     value: "rating",
     label: "Highest Rated",
   },

@@ -18,15 +18,14 @@
   --success-green-soft: #f0fdf4;
 
   width: 100%;
-  height: 100vh;
+  min-height: 100vh;
+  min-height: 100dvh;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  padding: 90px 24px 30px;
-
-  overflow: hidden;
+  padding: 32px 24px;
 
   background: var(--success-bg);
   color: var(--success-text);
@@ -44,11 +43,21 @@
   box-sizing: border-box;
 }
 
-/* Main card */
+/* =========================================================
+   MAIN CARD (two columns on desktop)
+========================================================= */
 
 .payment-success-card {
-  width: min(540px, 100%);
-  padding: 42px;
+  width: min(900px, 100%);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-rows: 1fr auto;
+  grid-template-areas:
+    "header receipt"
+    "actions receipt";
+
+  overflow: hidden;
 
   border: 1px solid var(--success-border);
   border-radius: 24px;
@@ -58,11 +67,39 @@
   box-shadow:
     0 4px 12px rgba(15, 23, 42, 0.06),
     0 14px 34px rgba(15, 23, 42, 0.09);
+}
+
+/* Compact variant used for the "information unavailable" screen */
+
+.payment-success-card--compact {
+  width: min(460px, 100%);
+
+  display: block;
+  padding: 40px 36px;
 
   text-align: center;
 }
 
-/* Success icon */
+.payment-success-card--compact .payment-success-actions {
+  padding: 0;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.payment-success-header {
+  grid-area: header;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: 44px 40px 20px;
+
+  text-align: center;
+}
 
 .payment-success-icon {
   display: grid;
@@ -84,17 +121,13 @@
   font-weight: 800;
 }
 
-/* Eyebrow */
-
 .payment-success-eyebrow {
   color: var(--success-green);
 
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.18em;
 }
-
-/* Heading */
 
 .payment-success-card h1 {
   margin: 9px 0 10px;
@@ -106,10 +139,8 @@
   line-height: 1.2;
 }
 
-/* Message */
-
 .payment-success-message {
-  width: min(390px, 100%);
+  width: min(360px, 100%);
 
   margin: 0 auto;
 
@@ -119,47 +150,88 @@
   line-height: 1.6;
 }
 
-/* Summary */
+/* =========================================================
+   ORDER SUMMARY (right column)
+========================================================= */
 
-.payment-success-summary {
+.payment-success-receipt {
+  grid-area: receipt;
+
   display: flex;
   flex-direction: column;
-  gap: 11px;
 
-  margin-top: 28px;
-  padding: 18px;
+  min-width: 0;
+  padding: 36px 32px;
 
-  border: 1px solid var(--success-border);
-  border-radius: 14px;
+  border-left: 1px solid var(--success-border);
 
   background: var(--success-surface-alt);
 }
 
-.payment-success-summary-row {
+.payment-success-receipt-head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
 
-  gap: 15px;
+  gap: 12px;
 
+  margin-bottom: 14px;
+}
+
+.payment-success-receipt-head h2 {
+  margin: 0;
+
+  color: var(--success-text);
+
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.payment-success-receipt-head span {
   color: var(--success-muted);
 
   font-size: 12px;
+  font-weight: 600;
 }
 
-.payment-success-summary-row strong {
-  color: var(--success-text);
-  font-weight: 650;
-}
-
-/* Movie list */
+/* Movie list: the ONLY scrollable area.
+   Tall enough for about 5 movies on desktop (never 1-2). */
 
 .payment-success-movies {
   display: flex;
   flex-direction: column;
   gap: 8px;
 
-  margin-top: 12px;
+  margin: 0;
+  padding: 0 6px 0 0;
+
+  max-height: 340px;
+  max-height: clamp(240px, 46vh, 340px);
+  max-height: clamp(240px, 46dvh, 340px);
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  list-style: none;
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--success-border-strong) transparent;
+}
+
+.payment-success-movies::-webkit-scrollbar {
+  width: 6px;
+}
+
+.payment-success-movies::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+
+  background: var(--success-border-strong);
+}
+
+.payment-success-movies:focus-visible {
+  outline: 2px solid var(--success-accent);
+  outline-offset: 3px;
+  border-radius: 8px;
 }
 
 .payment-success-movie {
@@ -208,17 +280,65 @@
 
   color: var(--success-muted);
 
-  font-size: 10px;
+  font-size: 11px;
 }
 
-/* Actions */
+/* Payment details under the list */
+
+.payment-success-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-top: 16px;
+
+  color: var(--success-muted);
+
+  font-size: 12px;
+}
+
+.payment-success-meta strong {
+  color: var(--success-text);
+  font-weight: 650;
+}
+
+.payment-success-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-top: 12px;
+  padding-top: 14px;
+
+  border-top: 1px dashed var(--success-border-strong);
+}
+
+.payment-success-total span {
+  color: var(--success-text-soft);
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.payment-success-total strong {
+  color: var(--success-text);
+
+  font-size: 22px;
+  font-weight: 750;
+}
+
+/* =========================================================
+   ACTIONS
+========================================================= */
 
 .payment-success-actions {
+  grid-area: actions;
+
   display: flex;
   flex-direction: column;
   gap: 9px;
 
-  margin-top: 25px;
+  padding: 0 40px 40px;
 }
 
 .payment-success-button,
@@ -243,8 +363,6 @@
     transform 0.2s ease;
 }
 
-/* Primary */
-
 .payment-success-button {
   background: var(--success-accent);
   color: #ffffff;
@@ -253,8 +371,6 @@
 .payment-success-button:hover {
   background: var(--success-accent-hover);
 }
-
-/* Secondary */
 
 .payment-success-secondary {
   border: 1px solid var(--success-border-strong);
@@ -268,82 +384,110 @@
   color: var(--success-accent);
 }
 
-/* Empty / unavailable state */
+/* =========================================================
+   RESPONSIVE
+========================================================= */
 
-.payment-success-card > p {
-  color: var(--success-muted);
-}
+/* Tablet and phone: stack header, order summary, actions */
 
-/* Responsive */
+@media (max-width: 860px) {
+  .payment-success-card {
+    width: min(520px, 100%);
 
-@media (max-width: 700px) {
-  .payment-success-page {
-    padding: 95px 20px 50px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "header"
+      "receipt"
+      "actions";
   }
 
-  .payment-success-card {
-    padding: 36px 28px;
+  .payment-success-header {
+    padding: 32px 24px 22px;
+  }
+
+  .payment-success-receipt {
+    padding: 22px 22px 20px;
+
+    border-top: 1px solid var(--success-border);
+    border-left: none;
+    border-bottom: 1px solid var(--success-border);
+  }
+
+  .payment-success-movies {
+    max-height: 300px;
+    max-height: clamp(204px, 34vh, 300px);
+    max-height: clamp(204px, 34dvh, 300px);
+  }
+
+  .payment-success-actions {
+    padding: 20px 22px 26px;
   }
 }
 
 @media (max-width: 520px) {
   .payment-success-page {
-    min-height: 100vh;
-    padding: 75px 16px 20px;
-    overflow: hidden;
+    padding: 16px 12px;
   }
 
   .payment-success-card {
-    padding: 30px 20px;
-
     border-radius: 20px;
   }
 
-  .payment-success-card h1 {
-    font-size: 25px;
+  .payment-success-card--compact {
+    padding: 30px 20px;
   }
 
-  .payment-success-summary {
-    padding: 16px;
-  }
-
-  .payment-success-movie {
-    padding: 11px 12px;
-  }
-}
-
-@media (max-width: 380px) {
-  .payment-success-page {
-    padding: 70px 12px 16px;
-  }
-
-  .payment-success-card {
-    padding: 26px 16px;
+  .payment-success-header {
+    padding: 26px 20px 18px;
   }
 
   .payment-success-icon {
-    width: 56px;
-    height: 56px;
+    width: 52px;
+    height: 52px;
 
-    margin-bottom: 17px;
+    margin-bottom: 14px;
 
-    font-size: 23px;
+    font-size: 22px;
   }
 
   .payment-success-card h1 {
-    font-size: 23px;
+    margin: 7px 0 8px;
+
+    font-size: 24px;
   }
 
   .payment-success-message {
     font-size: 12px;
   }
 
-  .payment-success-summary {
-    margin-top: 23px;
-    padding: 14px;
+  .payment-success-receipt {
+    padding: 18px 16px 16px;
+  }
+
+  .payment-success-movie {
+    padding: 11px 12px;
+  }
+
+  .payment-success-total strong {
+    font-size: 20px;
   }
 
   .payment-success-actions {
-    margin-top: 21px;
+    padding: 16px 16px 20px;
+  }
+}
+
+@media (max-width: 380px) {
+  .payment-success-card h1 {
+    font-size: 22px;
+  }
+
+  .payment-success-header {
+    padding: 22px 16px 16px;
+  }
+
+  .payment-success-receipt {
+    padding: 16px 14px 14px;
   }
 }

@@ -6,6 +6,27 @@ const {
   calculateRentalPrice,
 } = require("../utils/pricing");
 
+// A year filter is only valid when it is exactly four digits (e.g. 1999).
+// Partial input such as "19" is ignored instead of crashing the query.
+const parseYear = (value) => {
+  const text = String(value ?? "").trim();
+
+  return /^\d{4}$/.test(text) ? Number(text) : null;
+};
+
+// Numeric filters (rating, runtime) are only applied when they are real numbers.
+const parseNumber = (value) => {
+  const text = String(value ?? "").trim();
+
+  if (text === "") {
+    return null;
+  }
+
+  const number = Number(text);
+
+  return Number.isFinite(number) ? number : null;
+};
+
 // Api to get movie by id
 const getMovieById = async (req, res) => {
   try {
@@ -332,42 +353,51 @@ const getMovies = async (req, res) => {
       }
     }
 
-    // Filter by release year
-    if (yearFrom || yearTo) {
+    // Filter by release year (only complete 4-digit years are applied)
+    const fromYear = parseYear(yearFrom);
+    const toYear = parseYear(yearTo);
+
+    if (fromYear !== null || toYear !== null) {
       query.released = {};
 
-      if (yearFrom) {
-        query.released.$gte = new Date(`${yearFrom}-01-01`);
+      if (fromYear !== null) {
+        query.released.$gte = new Date(`${fromYear}-01-01`);
       }
 
-      if (yearTo) {
-        query.released.$lte = new Date(`${yearTo}-12-31`);
+      if (toYear !== null) {
+        query.released.$lte = new Date(`${toYear}-12-31`);
       }
     }
 
-    // Filter by IMDb rating
-    if (minRating || maxRating) {
+    // Filter by IMDb rating (only valid numbers are applied)
+    const minRatingValue = parseNumber(minRating);
+    const maxRatingValue = parseNumber(maxRating);
+
+    if (minRatingValue !== null || maxRatingValue !== null) {
       query["imdb.rating"] = {};
 
-      if (minRating) {
-        query["imdb.rating"].$gte = Number(minRating);
+      if (minRatingValue !== null) {
+        query["imdb.rating"].$gte = minRatingValue;
       }
 
-      if (maxRating) {
-        query["imdb.rating"].$lte = Number(maxRating);
+      if (maxRatingValue !== null) {
+        query["imdb.rating"].$lte = maxRatingValue;
       }
     }
 
-    // Filter by runtime
-    if (runtimeMin || runtimeMax) {
+    // Filter by runtime (only valid numbers are applied)
+    const runtimeMinValue = parseNumber(runtimeMin);
+    const runtimeMaxValue = parseNumber(runtimeMax);
+
+    if (runtimeMinValue !== null || runtimeMaxValue !== null) {
       query.runtime = {};
 
-      if (runtimeMin) {
-        query.runtime.$gte = Number(runtimeMin);
+      if (runtimeMinValue !== null) {
+        query.runtime.$gte = runtimeMinValue;
       }
 
-      if (runtimeMax) {
-        query.runtime.$lte = Number(runtimeMax);
+      if (runtimeMaxValue !== null) {
+        query.runtime.$lte = runtimeMaxValue;
       }
     }
 
@@ -402,6 +432,7 @@ const getMovies = async (req, res) => {
     }
 
     // Filter by movie certification
+    // A movie has a single "rated" value, so it must match ANY selected rating
     if (rated) {
       const ratedList = rated
         .split(",")
@@ -410,7 +441,7 @@ const getMovies = async (req, res) => {
 
       if (ratedList.length > 0) {
         query.rated = {
-          $all: ratedList,
+          $in: ratedList,
         };
       }
     }

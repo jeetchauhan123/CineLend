@@ -44,7 +44,8 @@ const rentalItemSchema = new mongoose.Schema(
       default: "active",
     },
   },
-  { _id: true },
+  // timestamps adds createdAt/updatedAt so a returned movie records when it was returned
+  { _id: true, timestamps: true },
 );
 
 const rentalSchema = new mongoose.Schema(
