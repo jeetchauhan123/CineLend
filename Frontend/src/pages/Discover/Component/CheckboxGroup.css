@@ -29,6 +29,8 @@
 }
 
 .filter-checkbox {
+  position: relative;
+
   display: flex;
 
   align-items: center;
@@ -53,10 +55,23 @@
     background:rgba(255,255,255,.05);
 }
 
+/* Visually hidden, but still focusable and read by screen readers */
 .filter-checkbox input {
   accent-color: var(--red);
-  display: none;
-  cursor: pointer;
+
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  margin: 0;
+  padding: 0;
+
+  opacity: 0;
+
+  overflow: hidden;
+
+  pointer-events: none;
 }
 
 .filter-checkbox input:checked + .checkbox{
@@ -69,6 +84,14 @@
 .filter-checkbox input:checked + .checkbox::after{
 
     transform:rotate(45deg) scale(1);
+}
+
+/* Visible keyboard focus */
+.filter-checkbox input:focus-visible + .checkbox{
+
+    outline:2px solid #e50914;
+
+    outline-offset:2px;
 }
 
 .filter-empty {
@@ -106,7 +129,8 @@
 
   border-radius: 6px;
 
-  border: 2px solid rgba(255, 255, 255, 0.18);
+  /* neutral gray: visible on both light and dark themes */
+  border: 2px solid rgba(128, 128, 128, 0.55);
 
   transition: 0.2s;
 

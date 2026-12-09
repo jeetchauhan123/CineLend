@@ -144,9 +144,14 @@ function Discover() {
 
   /*
    * Fetch movies whenever the debounced search,
-   * debounced filters, sort or page changes.
+   * debounced filters, sort, page or genre-match mode changes.
+   *
+   * If a newer request starts before an older one finishes, the older
+   * response is ignored so it cannot overwrite the newer results.
    */
   useEffect(() => {
+    let isCurrent = true;
+
     const fetchMovies = async () => {
       try {
         setLoading(true);
@@ -164,20 +169,30 @@ function Discover() {
           genreMatch: isRecommendation ? "any" : undefined,
         });
 
+        if (!isCurrent) return;
+
         setMovies(response.data.movies);
 
         setTotalMovies(response.data.pagination.total);
       } catch (error) {
+        if (!isCurrent) return;
+
         console.error("Error loading movies:", error);
 
         setError("Unable to load movies. Please try again.");
       } finally {
-        setLoading(false);
+        if (isCurrent) {
+          setLoading(false);
+        }
       }
     };
 
     fetchMovies();
-  }, [debouncedSearch, debouncedFilters, sort, page]);
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [debouncedSearch, debouncedFilters, sort, page, isRecommendation]);
 
   useEffect(() => {
     const params = {};
@@ -274,6 +289,7 @@ function Discover() {
     setSearch("");
     setSort("default");
     setPage(1);
+    setIsRecommendation(false);
     setSearchParams({}, { replace: true });
 
     setClearSignal((previous) => previous + 1);

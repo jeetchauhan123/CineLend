@@ -1,6 +1,17 @@
+import { Link, useNavigate } from "react-router-dom";
+
 import "./Footer.css";
 
+// Support and Legal pages do not exist yet.
+// These are shown as dimmed placeholders instead of dead "#" links.
+const comingSoonStyle = {
+  opacity: 0.55,
+  cursor: "default",
+};
+
 function Footer() {
+  const navigate = useNavigate();
+
   return (
     <footer className="footer">
 
@@ -11,7 +22,9 @@ function Footer() {
           Explore thousands of movies across every genre and discover your next favorite story.
         </p>
 
-        <button>Browse Movies</button>
+        <button type="button" onClick={() => navigate("/discover")}>
+          Browse Movies
+        </button>
       </div>
 
       <div className="footer-divider" />
@@ -29,28 +42,28 @@ function Footer() {
         <div className="footer-column">
           <h3>Browse</h3>
 
-          <a href="#">Movies</a>
-          <a href="#">Genres</a>
-          <a href="#">Trending</a>
-          <a href="#">Top Rated</a>
-          <a href="#">New Releases</a>
+          <Link to="/discover">Movies</Link>
+          <Link to="/discover">Genres</Link>
+          <Link to="/discover?sort=recent">Trending</Link>
+          <Link to="/discover?sort=rating">Top Rated</Link>
+          <Link to="/discover?sort=recent">New Releases</Link>
         </div>
 
         <div className="footer-column">
           <h3>Support</h3>
 
-          <a href="#">Help Center</a>
-          <a href="#">FAQs</a>
-          <a href="#">Contact Us</a>
-          <a href="#">Report Issue</a>
+          <a title="Coming soon" aria-disabled="true" style={comingSoonStyle}>Help Center</a>
+          <a title="Coming soon" aria-disabled="true" style={comingSoonStyle}>FAQs</a>
+          <a title="Coming soon" aria-disabled="true" style={comingSoonStyle}>Contact Us</a>
+          <a title="Coming soon" aria-disabled="true" style={comingSoonStyle}>Report Issue</a>
         </div>
 
         <div className="footer-column">
           <h3>Legal</h3>
 
-          <a href="#">Terms</a>
-          <a href="#">Privacy</a>
-          <a href="#">Cookies</a>
+          <a title="Coming soon" aria-disabled="true" style={comingSoonStyle}>Terms</a>
+          <a title="Coming soon" aria-disabled="true" style={comingSoonStyle}>Privacy</a>
+          <a title="Coming soon" aria-disabled="true" style={comingSoonStyle}>Cookies</a>
         </div>
 
       </div>

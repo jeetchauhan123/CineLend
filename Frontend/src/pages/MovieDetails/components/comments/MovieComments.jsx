@@ -283,10 +283,6 @@ const MovieComments = ({ movieId, onCommentsCountChange }) => {
                     ★ {comment.rating}/5
                   </span>
                 )}
-
-                <button type="button" className="movie-comment__like">
-                  ♡ 0
-                </button>
               </div>
             </div>
           ))

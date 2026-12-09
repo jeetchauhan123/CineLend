@@ -52,7 +52,12 @@ const Payment = () => {
   );
 
   const handlePayment = async () => {
-    if (!token || processing) return;
+    if (processing) return;
+
+    if (!token) {
+      setError("Please sign in to complete your payment.");
+      return;
+    }
 
     try {
       setProcessing(true);
@@ -134,7 +139,7 @@ const Payment = () => {
                 {rentals.map(({ movie, duration }) => (
                   <div className="payment-movie" key={movie._id}>
                     <img
-                      src={movie.poster || "/placeholder-poster.jpg"}
+                      src={movie.poster || "/movie-placeholder.gif"}
                       alt={movie.title}
                     />
 

@@ -12,6 +12,9 @@ const Cart = () => {
 
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const [removingMovieId, setRemovingMovieId] = useState(null);
   const [clearing, setClearing] = useState(false);
 
@@ -25,6 +28,8 @@ const Cart = () => {
       }
 
       try {
+        setLoadError("");
+
         const response = await axios.get(`${import.meta.env.VITE_API_URL}/cart`, {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -34,17 +39,27 @@ const Cart = () => {
         setCartItems(response.data.items || []);
       } catch (error) {
         console.error("Error loading cart:", error);
+
+        setLoadError(
+          "We couldn't load your cart. Please check your connection and try again.",
+        );
       } finally {
         setLoading(false);
       }
     };
 
     getCart();
-  }, [token]);
+  }, [token, reloadKey]);
+
+  const retryLoadingCart = () => {
+    setLoading(true);
+    setReloadKey((previous) => previous + 1);
+  };
 
   const removeMovie = async (movieId) => {
     try {
       setRemovingMovieId(movieId);
+      setActionError("");
 
       await axios.delete(`${import.meta.env.VITE_API_URL}/cart/${movieId}`, {
         headers: {
@@ -57,6 +72,8 @@ const Cart = () => {
       );
     } catch (error) {
       console.error("Error removing movie:", error);
+
+      setActionError("Couldn't remove that movie. Please try again.");
     } finally {
       setRemovingMovieId(null);
     }
@@ -71,6 +88,7 @@ const Cart = () => {
 
     try {
       setClearing(true);
+      setActionError("");
 
       await axios.delete(`${import.meta.env.VITE_API_URL}/cart`, {
         headers: {
@@ -81,6 +99,8 @@ const Cart = () => {
       setCartItems([]);
     } catch (error) {
       console.error("Error clearing cart:", error);
+
+      setActionError("Couldn't clear your cart. Please try again.");
     } finally {
       setClearing(false);
     }
@@ -88,6 +108,8 @@ const Cart = () => {
 
   const openSingleRental = async (movieId) => {
     try {
+      setActionError("");
+
       const [movieResponse, pricingResponse] = await Promise.all([
         axios.get(`${import.meta.env.VITE_API_URL}/movies/${movieId}`),
         axios.get(`${import.meta.env.VITE_API_URL}/movies/${movieId}/pricing`),
@@ -100,11 +122,17 @@ const Cart = () => {
       });
     } catch (error) {
       console.error("Error loading rental information:", error);
+
+      setActionError(
+        "Couldn't load the rental options for this movie. Please try again.",
+      );
     }
   };
 
   const openRentAll = async () => {
     try {
+      setActionError("");
+
       const rentalMovies = await Promise.all(
         cartItems.map(async (item) => {
           const [movieResponse, pricingResponse] = await Promise.all([
@@ -125,6 +153,10 @@ const Cart = () => {
       });
     } catch (error) {
       console.error("Error loading rental information:", error);
+
+      setActionError(
+        "Couldn't load the rental options for your cart. Please try again.",
+      );
     }
   };
 
@@ -157,6 +189,26 @@ const Cart = () => {
     return (
       <main className="cart-page">
         <div className="cart-loading">Loading your cart...</div>
+      </main>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <main className="cart-page">
+        <div className="cart-empty">
+          <h2>Couldn't load your cart</h2>
+
+          <p>{loadError}</p>
+
+          <button
+            type="button"
+            className="cart-primary-button"
+            onClick={retryLoadingCart}
+          >
+            Try again
+          </button>
+        </div>
       </main>
     );
   }
@@ -200,6 +252,12 @@ const Cart = () => {
             </div>
           )}
         </div>
+
+        {actionError && (
+          <p role="alert" style={{ color: "#ef4444", margin: "0 0 16px" }}>
+            {actionError}
+          </p>
+        )}
 
         {cartItems.length === 0 ? (
           <div className="cart-empty">
@@ -290,7 +348,7 @@ const CartItem = ({ movieId, removing, onRemove, onRent }) => {
     <article className="cart-item">
       <Link to={`/movie/${movie._id}`} className="cart-item-poster">
         <img
-          src={movie.poster || "/placeholder-poster.jpg"}
+          src={movie.poster || "/movie-placeholder.gif"}
           alt={movie.title}
         />
       </Link>

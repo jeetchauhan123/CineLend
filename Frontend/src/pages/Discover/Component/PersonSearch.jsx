@@ -23,13 +23,18 @@ function PersonSearch({
 
   const debouncedInput = useDebounce(input, 300);
 
+  // The value currently applied as a filter for THIS box only
+  const appliedValue = filterState[filterKey];
+
+  // Clear the box only when this box's own filter is removed.
+  // Changes to other filters must not erase what the user is typing.
   useEffect(() => {
-    if (!filterState[filterKey]) {
+    if (!appliedValue) {
       setInput("");
       setResults([]);
       setOpen(false);
     }
-  }, [filterState, filterKey]);
+  }, [appliedValue]);
 
   useEffect(() => {
     setInput("");

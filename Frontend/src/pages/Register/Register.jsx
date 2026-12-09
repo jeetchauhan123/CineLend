@@ -6,6 +6,12 @@ import axios from "axios";
 import "./Register.css";
 import "../Auth.css";
 
+// Social sign-in is not implemented yet: show these buttons as disabled
+const comingSoonStyle = {
+  opacity: 0.5,
+  cursor: "not-allowed",
+};
+
 const Register = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -215,27 +221,51 @@ const Register = () => {
             <span>or continue with</span>
           </div>
 
-          {/* Social */}
+          {/* Social (not available yet) */}
           <div className="auth-socials">
-            <button type="button" aria-label="Continue with Google">
+            <button
+              type="button"
+              aria-label="Continue with Google (coming soon)"
+              title="Coming soon"
+              disabled
+              style={comingSoonStyle}
+            >
               <svg aria-hidden="true">
                 <use href="/icons.svg#google-icon" />
               </svg>
             </button>
 
-            <button type="button" aria-label="Continue with Facebook">
+            <button
+              type="button"
+              aria-label="Continue with Facebook (coming soon)"
+              title="Coming soon"
+              disabled
+              style={comingSoonStyle}
+            >
               <svg aria-hidden="true">
                 <use href="/icons.svg#facebook-icon" />
               </svg>
             </button>
 
-            <button type="button" aria-label="Continue with GitHub">
+            <button
+              type="button"
+              aria-label="Continue with GitHub (coming soon)"
+              title="Coming soon"
+              disabled
+              style={comingSoonStyle}
+            >
               <svg aria-hidden="true">
                 <use href="/icons.svg#github-icon" />
               </svg>
             </button>
 
-            <button type="button" aria-label="Continue with Microsoft">
+            <button
+              type="button"
+              aria-label="Continue with Microsoft (coming soon)"
+              title="Coming soon"
+              disabled
+              style={comingSoonStyle}
+            >
               <svg aria-hidden="true">
                 <use href="/icons.svg#microsoft-icon" />
               </svg>

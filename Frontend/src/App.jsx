@@ -9,11 +9,17 @@ import { useTheme } from "./context/ThemeContext";
 
 import "./App.css";
 
-// Show onboarding only if the user has no saved preferences yet.
-// Read once, before the first render, so returning users never see a flash.
+const ONBOARDING_DISMISSED_KEY = "onboardingDismissed";
+
+// Show onboarding automatically only if the user has no saved preferences
+// AND has not already dismissed it. Read once, before the first render,
+// so returning users never see a flash.
 const shouldShowOnboarding = () => {
   try {
-    return !localStorage.getItem("pref");
+    return (
+      !localStorage.getItem("pref") &&
+      !localStorage.getItem(ONBOARDING_DISMISSED_KEY)
+    );
   } catch {
     return true;
   }
@@ -29,11 +35,20 @@ function App() {
     window.scrollTo(0, 0);
   }, [location.pathname]);
 
+  // Remember that the popup was closed so it does not return on every load
+  const handleCloseOnboarding = () => {
+    try {
+      localStorage.setItem(ONBOARDING_DISMISSED_KEY, "true");
+    } catch {
+      // localStorage unavailable: just close the popup
+    }
+
+    setShowOnboarding(false);
+  };
+
   return (
     <div>
-      {showOnboarding && (
-        <OnboardingModal onClose={() => setShowOnboarding(false)} />
-      )}
+      {showOnboarding && <OnboardingModal onClose={handleCloseOnboarding} />}
 
       <Navbar
         darkMode={darkMode}

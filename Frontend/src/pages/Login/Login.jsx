@@ -5,6 +5,13 @@ import { useAuth } from "../../context/AuthContext";
 import "./Login.css";
 import "../Auth.css";
 
+// Password reset and social sign-in are not implemented yet:
+// show these controls as disabled instead of dead buttons.
+const comingSoonStyle = {
+  opacity: 0.5,
+  cursor: "not-allowed",
+};
+
 const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -22,13 +29,16 @@ const Login = () => {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
+  // Page to return to after signing in
+  const from = location.state?.from || "/";
+
+  // Already signed in: go back to the page the user came from
+  // (same destination as the submit handler, so the redirects never conflict)
   useEffect(() => {
     if (user) {
-      navigate("/", { replace: true });
+      navigate(from, { replace: true });
     }
-  }, [user, navigate]);
-
-  const from = location.state?.from || "/";
+  }, [user, navigate, from]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -131,7 +141,13 @@ const Login = () => {
               <div className="auth-label-row">
                 <label htmlFor="login-password">Password</label>
 
-                <button type="button" className="auth-link">
+                <button
+                  type="button"
+                  className="auth-link"
+                  title="Coming soon"
+                  disabled
+                  style={comingSoonStyle}
+                >
                   Forgot password?
                 </button>
               </div>
@@ -183,27 +199,51 @@ const Login = () => {
             <span>or continue with</span>
           </div>
 
-          {/* Social */}
+          {/* Social (not available yet) */}
           <div className="auth-socials">
-            <button type="button" aria-label="Continue with Google">
+            <button
+              type="button"
+              aria-label="Continue with Google (coming soon)"
+              title="Coming soon"
+              disabled
+              style={comingSoonStyle}
+            >
               <svg aria-hidden="true">
                 <use href="/icons.svg#google-icon" />
               </svg>
             </button>
 
-            <button type="button" aria-label="Continue with Facebook">
+            <button
+              type="button"
+              aria-label="Continue with Facebook (coming soon)"
+              title="Coming soon"
+              disabled
+              style={comingSoonStyle}
+            >
               <svg aria-hidden="true">
                 <use href="/icons.svg#facebook-icon" />
               </svg>
             </button>
 
-            <button type="button" aria-label="Continue with GitHub">
+            <button
+              type="button"
+              aria-label="Continue with GitHub (coming soon)"
+              title="Coming soon"
+              disabled
+              style={comingSoonStyle}
+            >
               <svg aria-hidden="true">
                 <use href="/icons.svg#github-icon" />
               </svg>
             </button>
 
-            <button type="button" aria-label="Continue with Microsoft">
+            <button
+              type="button"
+              aria-label="Continue with Microsoft (coming soon)"
+              title="Coming soon"
+              disabled
+              style={comingSoonStyle}
+            >
               <svg aria-hidden="true">
                 <use href="/icons.svg#microsoft-icon" />
               </svg>

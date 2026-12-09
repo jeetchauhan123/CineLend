@@ -22,6 +22,8 @@ function MovieCard({ movie }) {
               src={movie.poster}
               alt={movie.title}
               className="movie-poster"
+              loading="lazy"
+              decoding="async"
               draggable="false"
               onError={(event) => {
                 event.currentTarget.onerror = null;

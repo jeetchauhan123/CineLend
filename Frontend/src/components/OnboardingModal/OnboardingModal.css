@@ -11,11 +11,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
+
+  padding: 16px;
+
+  box-sizing: border-box;
 }
 
 .modal-card {
   width: 480px;
   max-width: 90%;
+
+  /* Never taller than the screen; scroll inside the card instead */
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 
   background: var(--modal-bg);
 

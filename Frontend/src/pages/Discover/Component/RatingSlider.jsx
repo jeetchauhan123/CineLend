@@ -13,10 +13,14 @@ function RatingSlider({ filterState, setFilterState }) {
       return;
     }
 
+    // Only store a bound when it has really moved away from the edge of
+    // the scale. A bound left at its edge means "no limit", so it must stay
+    // empty. Otherwise movies without an IMDb rating are filtered out.
+    // Values are rounded to one decimal to avoid long floating-point numbers.
     setFilterState((prev) => ({
       ...prev,
-      minRating: min,
-      maxRating: max,
+      minRating: min <= RATING_CONFIG.min ? "" : Number(min.toFixed(1)),
+      maxRating: max >= RATING_CONFIG.max ? "" : Number(max.toFixed(1)),
     }));
   };
 

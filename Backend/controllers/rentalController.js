@@ -90,9 +90,11 @@ const createRental = async (req, res) => {
         });
       }
 
+      // Same release-year logic as the pricing endpoint (getMoviePricing):
+      // use the release date, and fall back to the "year" field.
       const releaseYear = movie.released
         ? new Date(movie.released).getFullYear()
-        : null;
+        : Number(movie.year);
 
       if (!releaseYear) {
         return res.status(400).json({
@@ -105,7 +107,16 @@ const createRental = async (req, res) => {
         days: Number(item.duration?.days),
       };
 
-      const rentalPrice = calculateRentalPrice(releaseYear, duration);
+      // An invalid duration is the client's mistake (400), not a server error
+      let rentalPrice;
+
+      try {
+        rentalPrice = calculateRentalPrice(releaseYear, duration);
+      } catch (priceError) {
+        return res.status(400).json({
+          message: `Invalid rental duration for "${movie.title}". Choose a standard package or 1 to 730 days.`,
+        });
+      }
 
       const rentedAt = new Date();
 

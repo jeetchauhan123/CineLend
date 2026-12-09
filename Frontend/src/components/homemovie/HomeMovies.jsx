@@ -33,6 +33,17 @@ const getPreferences = () => {
   }
 };
 
+// Read the movies from one settled request. A failed request gives an empty row.
+const getMoviesFromResult = (result) => {
+  if (result.status !== "fulfilled") {
+    console.error("Error loading a home movie row:", result.reason);
+
+    return [];
+  }
+
+  return result.value.data.movies || [];
+};
+
 function HomeMovies() {
   const [topStreaming, setTopStreaming] = useState([]);
   const [trendingMovies, setTrendingMovies] = useState([]);
@@ -42,60 +53,55 @@ function HomeMovies() {
 
   useEffect(() => {
     const fetchHomeMovies = async () => {
-      try {
-        const preferences = getPreferences();
-        const selectedGenres = preferences.genres;
+      const preferences = getPreferences();
+      const selectedGenres = preferences.genres;
 
-        const recommendationParams = new URLSearchParams({
-          sort: "random",
-          limit: "20",
-          hasPoster: "true",
-        });
+      const recommendationParams = new URLSearchParams({
+        sort: "random",
+        limit: "20",
+        hasPoster: "true",
+      });
 
-        if (selectedGenres.length > 0) {
-          recommendationParams.set("genres", selectedGenres.join(","));
+      if (selectedGenres.length > 0) {
+        recommendationParams.set("genres", selectedGenres.join(","));
 
-          recommendationParams.set("genreMatch", "any");
-        }
-
-        const [
-          topStreamingResponse,
-          trendingResponse,
-          topRatedResponse,
-          recommendedResponse,
-          trySomethingNewResponse,
-        ] = await Promise.all([
-          axios.get(`${API_URL}/movies?sort=updated&limit=10&hasPoster=true`),
-
-          axios.get(`${API_URL}/movies?sort=recent&limit=10&hasPoster=true`),
-
-          axios.get(`${API_URL}/movies?sort=rating&limit=10&hasPoster=true`),
-
-          axios.get(`${API_URL}/movies?${recommendationParams.toString()}`),
-
-          axios.get(`${API_URL}/movies?sort=random&limit=20&hasPoster=true`),
-        ]);
-
-        const recommended = shuffleMovies(
-          recommendedResponse.data.movies || [],
-        ).slice(0, 10);
-
-        const recommendedIds = new Set(recommended.map((movie) => movie._id));
-
-        const differentMovies = shuffleMovies(
-          (trySomethingNewResponse.data.movies || []).filter(
-            (movie) => !recommendedIds.has(movie._id),
-          ),
-        ).slice(0, 10);
-
-        setTopStreaming(topStreamingResponse.data.movies);
-        setTrendingMovies(trendingResponse.data.movies);
-        setTopRated(topRatedResponse.data.movies);
-        setRecommendedMovies(recommended);
-        setTrySomethingNew(differentMovies);
-      } catch (error) {
-        console.error("Error loading home movies:", error);
+        recommendationParams.set("genreMatch", "any");
       }
+
+      // allSettled: one failed request must not blank the other rows
+      const results = await Promise.allSettled([
+        axios.get(`${API_URL}/movies?sort=updated&limit=10&hasPoster=true`),
+
+        axios.get(`${API_URL}/movies?sort=recent&limit=10&hasPoster=true`),
+
+        axios.get(`${API_URL}/movies?sort=rating&limit=10&hasPoster=true`),
+
+        axios.get(`${API_URL}/movies?${recommendationParams.toString()}`),
+
+        axios.get(`${API_URL}/movies?sort=random&limit=20&hasPoster=true`),
+      ]);
+
+      const [
+        topStreamingMovies,
+        trendingList,
+        topRatedList,
+        recommendedList,
+        trySomethingNewList,
+      ] = results.map(getMoviesFromResult);
+
+      const recommended = shuffleMovies(recommendedList).slice(0, 10);
+
+      const recommendedIds = new Set(recommended.map((movie) => movie._id));
+
+      const differentMovies = shuffleMovies(
+        trySomethingNewList.filter((movie) => !recommendedIds.has(movie._id)),
+      ).slice(0, 10);
+
+      setTopStreaming(topStreamingMovies);
+      setTrendingMovies(trendingList);
+      setTopRated(topRatedList);
+      setRecommendedMovies(recommended);
+      setTrySomethingNew(differentMovies);
     };
 
     fetchHomeMovies();
@@ -108,7 +114,7 @@ function HomeMovies() {
     <>
       <MovieRow
         title="Top Streaming"
-        subtitle="Most rented this week"
+        subtitle="Recently updated in our catalog"
         movies={topStreaming}
         viewAllTo="/discover?sort=updated"
       />

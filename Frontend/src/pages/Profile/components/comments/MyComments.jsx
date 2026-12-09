@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../../context/AuthContext";
 
 import "./MyComments.css";
 
 function MyComments({ onBack }) {
   const { token } = useAuth();
+  const navigate = useNavigate();
 
   const [comments, setComments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -42,14 +43,19 @@ function MyComments({ onBack }) {
   };
 
   useEffect(() => {
-    if (!token) return;
+    // Not signed in: nothing to load, so stop the loading state
+    if (!token) {
+      setLoading(false);
+      return;
+    }
 
     fetchMyComments();
   }, [token]);
 
   // OPEN THE SPECIFIC COMMENT ON THE MOVIE DETAILS PAGE
+  // (client-side navigation, no full page reload)
   const openComment = (movieId, commentId) => {
-    window.location.href = `/movie/${movieId}?comment=${commentId}`;
+    navigate(`/movie/${movieId}?comment=${commentId}`);
   };
 
   return (

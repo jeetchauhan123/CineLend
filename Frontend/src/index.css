@@ -23,6 +23,9 @@
   --glass-bg: rgba(255, 255, 255, 0.08);
   --glass-border: rgba(0, 0, 0, 0.12);
 
+  /* generic border (used by Cart) */
+  --border-color: rgba(0, 0, 0, 0.12);
+
   /* buttons */
   --button-bg: rgba(0, 0, 0, 0.08);
   --modal-bg:
@@ -67,6 +70,9 @@ body.dark {
   /* glass */
   --glass-bg: rgba(255, 255, 255, 0.08);
   --glass-border: rgba(255, 255, 255, 0.08);
+
+  /* generic border (used by Cart) */
+  --border-color: rgba(255, 255, 255, 0.1);
 
   --button-bg: rgba(255, 255, 255, 0.08);
 

@@ -84,7 +84,7 @@ const Checkout = () => {
                 {rentals.map(({ movie, duration }) => (
                   <article className="checkout-movie" key={movie._id}>
                     <img
-                      src={movie.poster || "/placeholder-poster.jpg"}
+                      src={movie.poster || "/movie-placeholder.gif"}
                       alt={movie.title}
                     />
 
