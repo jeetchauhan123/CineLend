@@ -30,6 +30,7 @@ const Cart = () => {
       try {
         setLoadError("");
 
+        // One request: each item already includes its movie details
         const response = await axios.get(`${import.meta.env.VITE_API_URL}/cart`, {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -107,17 +108,25 @@ const Cart = () => {
   };
 
   const openSingleRental = async (movieId) => {
+    // The movie details are already loaded with the cart,
+    // only the rental pricing options need to be requested.
+    const cartItem = cartItems.find((item) => item.movieId === movieId);
+
+    if (!cartItem?.movie) {
+      setActionError("This movie's details could not be loaded.");
+      return;
+    }
+
     try {
       setActionError("");
 
-      const [movieResponse, pricingResponse] = await Promise.all([
-        axios.get(`${import.meta.env.VITE_API_URL}/movies/${movieId}`),
-        axios.get(`${import.meta.env.VITE_API_URL}/movies/${movieId}/pricing`),
-      ]);
+      const pricingResponse = await axios.get(
+        `${import.meta.env.VITE_API_URL}/movies/${movieId}/pricing`,
+      );
 
       setRentalTarget({
         type: "single",
-        movie: movieResponse.data,
+        movie: cartItem.movie,
         pricing: pricingResponse.data,
       });
     } catch (error) {
@@ -130,18 +139,24 @@ const Cart = () => {
   };
 
   const openRentAll = async () => {
+    const rentableItems = cartItems.filter((item) => item.movie);
+
+    if (rentableItems.length === 0) {
+      setActionError("None of the movies in your cart could be loaded.");
+      return;
+    }
+
     try {
       setActionError("");
 
       const rentalMovies = await Promise.all(
-        cartItems.map(async (item) => {
-          const [movieResponse, pricingResponse] = await Promise.all([
-            axios.get(`${import.meta.env.VITE_API_URL}/movies/${item.movieId}`),
-            axios.get(`${import.meta.env.VITE_API_URL}/movies/${item.movieId}/pricing`),
-          ]);
+        rentableItems.map(async (item) => {
+          const pricingResponse = await axios.get(
+            `${import.meta.env.VITE_API_URL}/movies/${item.movieId}/pricing`,
+          );
 
           return {
-            movie: movieResponse.data,
+            movie: item.movie,
             pricing: pricingResponse.data,
           };
         }),
@@ -277,6 +292,8 @@ const Cart = () => {
               <CartItem
                 key={item.movieId}
                 movieId={item.movieId}
+                movie={item.movie}
+                baseDailyPrice={item.baseDailyPrice}
                 removing={removingMovieId === item.movieId}
                 onRemove={removeMovie}
                 onRent={openSingleRental}
@@ -297,35 +314,15 @@ const Cart = () => {
   );
 };
 
-const CartItem = ({ movieId, removing, onRemove, onRent }) => {
-  const [movie, setMovie] = useState(null);
-  const [pricing, setPricing] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const getMovieAndPricing = async () => {
-      try {
-        const [movieResponse, pricingResponse] = await Promise.all([
-          axios.get(`${import.meta.env.VITE_API_URL}/movies/${movieId}`),
-          axios.get(`${import.meta.env.VITE_API_URL}/movies/${movieId}/pricing`),
-        ]);
-
-        setMovie(movieResponse.data);
-        setPricing(pricingResponse.data);
-      } catch (error) {
-        console.error("Error loading movie or pricing:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    getMovieAndPricing();
-  }, [movieId]);
-
-  if (loading) {
-    return <div className="cart-item cart-item-loading">Loading movie...</div>;
-  }
-
+// The movie details arrive with the cart, so no request is needed here
+const CartItem = ({
+  movieId,
+  movie,
+  baseDailyPrice,
+  removing,
+  onRemove,
+  onRent,
+}) => {
   if (!movie) {
     return (
       <div className="cart-item cart-item-error">
@@ -384,10 +381,10 @@ const CartItem = ({ movieId, removing, onRemove, onRent }) => {
           </div>
         )}
 
-        {pricing && (
+        {baseDailyPrice !== null && baseDailyPrice !== undefined && (
           <div className="cart-item-pricing">
             <span>Starting from</span>
-            <strong>₹{pricing.baseDailyPrice}/day</strong>
+            <strong>₹{baseDailyPrice}/day</strong>
           </div>
         )}
       </div>

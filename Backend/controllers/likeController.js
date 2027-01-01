@@ -168,15 +168,35 @@ const getMovieLikeCount = async (req, res) => {
   }
 };
 
+// =========================================================
+// GET THE LOGGED-IN USER'S LIKED MOVIES
+// =========================================================
+
 const getMyLikes = async (req, res) => {
   try {
     const likes = await Like.find({
       userId: req.user.userId,
-    }).sort({ createdAt: -1 });
+    })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    // Load the details of every liked movie in ONE query
+    const movieIds = likes.map((like) => like.movieId);
+
+    const movies = await Movie.find({ _id: { $in: movieIds } })
+      .select("title poster released year runtime genres imdb")
+      .lean();
+
+    const movieMap = new Map(movies.map((movie) => [String(movie._id), movie]));
+
+    const likesWithMovies = likes.map((like) => ({
+      ...like,
+      movie: movieMap.get(String(like.movieId)) || null,
+    }));
 
     return res.status(200).json({
       count: likes.length,
-      likes,
+      likes: likesWithMovies,
     });
   } catch (error) {
     console.error("Get my likes error:", error);

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import axios from "axios";
+import useModalA11y from "../../hooks/useModalA11y";
 import "./OnboardingModal.css";
 
 const ageRanges = [
@@ -21,6 +22,9 @@ function OnboardingModal({ onClose }) {
     genres: [],
   });
   const [showError, setShowError] = useState(false);
+
+  // The modal is only mounted while open
+  const dialogRef = useModalA11y(true, onClose);
 
   useLayoutEffect(() => {
     try {
@@ -101,8 +105,15 @@ function OnboardingModal({ onClose }) {
 
   return (
     <div className="modal-overlay">
-      <div className="modal-card">
-        <button className="close-btn" onClick={onClose}>
+      <div
+        className="modal-card"
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Welcome and movie preferences"
+        tabIndex={-1}
+      >
+        <button className="close-btn" onClick={onClose} aria-label="Close">
           ✕
         </button>
         <div className="progress-dots">

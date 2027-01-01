@@ -11,6 +11,10 @@ function ProfileNavigation({ activeSection, onSectionChange }) {
       label: "Rented Movies",
     },
     {
+      id: "likes",
+      label: "Liked Movies",
+    },
+    {
       id: "collections",
       label: "Collections",
     },

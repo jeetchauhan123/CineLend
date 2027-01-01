@@ -14,18 +14,37 @@ function DiscoverSidebar({
   onFilterChange,
   onClear,
   clearSignal,
+  isOpen = false,
+  onClose,
 }) {
   const [openGroup, setOpenGroup] = useState("categories");
 
   return (
-    <aside className="discover-filters">
+    <aside
+      className={`discover-filters${isOpen ? " discover-filters-open" : ""}`}
+      role={isOpen ? "dialog" : undefined}
+      aria-modal={isOpen ? "true" : undefined}
+      aria-label="Filters"
+    >
       <div className="filter-top">
         <div className="filter-header">
           <h2>Filters</h2>
 
-          <button type="button" onClick={onClear}>
-            Clear All
-          </button>
+          <div className="filter-header-actions">
+            <button type="button" onClick={onClear}>
+              Clear All
+            </button>
+
+            {/* Only visible when the sidebar is used as a drawer (tablet and phone) */}
+            <button
+              type="button"
+              className="filter-drawer-close"
+              onClick={onClose}
+              aria-label="Close filters"
+            >
+              ✕
+            </button>
+          </div>
         </div>
         <FilterChips
           filterState={filterState}
@@ -148,6 +167,11 @@ function DiscoverSidebar({
           />
         </FilterGroup>
       </div>
+
+      {/* Only visible when the sidebar is used as a drawer (tablet and phone) */}
+      <button type="button" className="filter-drawer-apply" onClick={onClose}>
+        Show results
+      </button>
     </aside>
   );
 }

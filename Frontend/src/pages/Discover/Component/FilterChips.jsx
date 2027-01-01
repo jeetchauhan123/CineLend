@@ -123,7 +123,9 @@ function FilterChips({ filterState, setFilterState }) {
       {chips.map((chip) => (
         <button
           key={`${chip.key}-${chip.value ?? chip.label}`}
+          type="button"
           className="filter-chip"
+          aria-label={`Remove filter: ${chip.label}`}
           onClick={() => {
             if (chip.removeKeys) {
               setFilterState((prev) => {
@@ -141,7 +143,7 @@ function FilterChips({ filterState, setFilterState }) {
           }}
         >
           {chip.label}
-          <span>✕</span>
+          <span aria-hidden="true">✕</span>
         </button>
       ))}
     </div>

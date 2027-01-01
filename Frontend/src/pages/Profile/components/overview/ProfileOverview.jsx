@@ -15,7 +15,6 @@ function ProfileOverview({ onSectionChange }) {
   const [collectionCount, setCollectionCount] = useState(0);
   const [commentCount, setCommentCount] = useState(0);
 
-  const [rentalMovies, setRentalMovies] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -124,9 +123,6 @@ function ProfileOverview({ onSectionChange }) {
                 : 0;
 
         setLikeCount(count);
-
-        console.log("Likes response:", data);
-        console.log("Like count:", count);
       } else {
         console.error("Failed to load likes:", results[2].reason);
 
@@ -189,43 +185,14 @@ function ProfileOverview({ onSectionChange }) {
 
   /*
    * =========================================================
-   * LOAD RENTED MOVIE POSTERS
+   * RENTED MOVIE PREVIEW
+   *
+   * Each rental item already includes its title and poster,
+   * so no extra requests are needed.
    * =========================================================
    */
 
-  useEffect(() => {
-    if (!rentalItems.length) {
-      setRentalMovies([]);
-      return;
-    }
-
-    const fetchRentalMovies = async () => {
-      const previewItems = rentalItems.slice(0, 4);
-
-      const movies = await Promise.all(
-        previewItems.map(async (item) => {
-          try {
-            const response = await axios.get(
-              `${import.meta.env.VITE_API_URL}/movies/${item.movieId}`,
-            );
-
-            return {
-              ...item,
-              movie: response.data,
-            };
-          } catch (error) {
-            console.error(`Failed to load movie ${item.movieId}:`, error);
-
-            return null;
-          }
-        }),
-      );
-
-      setRentalMovies(movies.filter((item) => item && item.movie));
-    };
-
-    fetchRentalMovies();
-  }, [rentalItems]);
+  const previewItems = useMemo(() => rentalItems.slice(0, 4), [rentalItems]);
 
   /*
    * =========================================================
@@ -321,17 +288,24 @@ function ProfileOverview({ onSectionChange }) {
                   <span>◷</span>
                   <p>Loading your rentals...</p>
                 </div>
-              ) : rentalMovies.length > 0 ? (
-                rentalMovies.map((item) => (
+              ) : previewItems.length > 0 ? (
+                previewItems.map((item) => (
                   <Link
                     key={item._id}
                     to={`/movie/${item.movieId}`}
                     className="profile-rented-poster"
                   >
-                    <img src={item.movie.poster} alt={item.movie.title} />
+                    <img
+                      src={item.poster || "/movie-placeholder.gif"}
+                      alt={item.title}
+                      onError={(event) => {
+                        event.currentTarget.onerror = null;
+                        event.currentTarget.src = "/movie-placeholder.gif";
+                      }}
+                    />
 
                     <div className="profile-rented-poster-info">
-                      <strong>{item.movie.title}</strong>
+                      <strong>{item.title}</strong>
 
                       <span>{formatExpiry(item.expiresAt)}</span>
                     </div>
@@ -406,6 +380,7 @@ function ProfileOverview({ onSectionChange }) {
         <button
           type="button"
           className="profile-overview-card profile-stat-card"
+          onClick={() => onSectionChange("likes")}
         >
           <div className="profile-card-heading">
             <div className="profile-card-title">

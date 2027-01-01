@@ -10,7 +10,6 @@ const RentedMovies = () => {
   const { token } = useAuth();
 
   const [rentals, setRentals] = useState([]);
-  const [movieDetails, setMovieDetails] = useState({});
   const [loading, setLoading] = useState(true);
   const [returningItem, setReturningItem] = useState(null);
   const [error, setError] = useState("");
@@ -26,6 +25,7 @@ const RentedMovies = () => {
       setLoading(true);
       setError("");
 
+      // One request: every rental item already includes its poster
       const response = await axios.get(
         `${import.meta.env.VITE_API_URL}/rentals`,
         {
@@ -45,40 +45,6 @@ const RentedMovies = () => {
       );
 
       setRentals(flattenedRentals);
-
-      const uniqueMovieIds = [
-        ...new Set(flattenedRentals.map((item) => String(item.movieId))),
-      ];
-
-      const movieResponses = await Promise.all(
-        uniqueMovieIds.map(async (movieId) => {
-          try {
-            const response = await axios.get(
-              `${import.meta.env.VITE_API_URL}/movies/${movieId}`,
-            );
-
-            return {
-              movieId,
-              movie: response.data,
-            };
-          } catch (error) {
-            console.error(`Failed to load movie ${movieId}:`, error);
-
-            return {
-              movieId,
-              movie: null,
-            };
-          }
-        }),
-      );
-
-      const detailsMap = {};
-
-      movieResponses.forEach(({ movieId, movie }) => {
-        detailsMap[movieId] = movie;
-      });
-
-      setMovieDetails(detailsMap);
     } catch (error) {
       console.error("Failed to load rentals:", error);
 
@@ -133,13 +99,7 @@ const RentedMovies = () => {
     });
   };
 
-  const getMovie = (movieId) => {
-    return movieDetails[String(movieId)];
-  };
-
   const RentalCard = ({ item }) => {
-    const movie = getMovie(item.movieId);
-
     const moviePath = `/movie/${item.movieId}`;
 
     return (
@@ -147,10 +107,10 @@ const RentedMovies = () => {
         <Link
           to={moviePath}
           className="rented-movie-poster"
-          aria-label={`View ${movie?.title || item.title}`}
+          aria-label={`View ${item.title}`}
         >
-          {movie?.poster ? (
-            <img src={movie.poster} alt={movie.title || item.title} />
+          {item.poster ? (
+            <img src={item.poster} alt={item.title} />
           ) : (
             <div className="rented-movie-poster-placeholder">No Poster</div>
           )}
@@ -159,7 +119,7 @@ const RentedMovies = () => {
         <div className="rented-movie-content">
           <div className="rented-movie-main">
             <Link to={moviePath} className="rented-movie-title">
-              {movie?.title || item.title}
+              {item.title}
             </Link>
 
             <span

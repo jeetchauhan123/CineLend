@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import useModalA11y from "../../../hooks/useModalA11y";
 import "./RentalPanel.css";
 
 // Must match the server-side limit in Backend/utils/pricing.js
@@ -8,6 +9,9 @@ const RentalPanel = ({ target, onClose, onContinue }) => {
   const [selectedPackageId, setSelectedPackageId] = useState(null);
   const [showCustom, setShowCustom] = useState(false);
   const [customDays, setCustomDays] = useState("");
+
+  // The panel is only mounted while open
+  const dialogRef = useModalA11y(true, onClose);
 
   const isSingle = target.type === "single";
 
@@ -143,6 +147,11 @@ const RentalPanel = ({ target, onClose, onContinue }) => {
     <div className="rental-panel-backdrop" onClick={onClose}>
       <section
         className="rental-panel"
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Rental options"
+        tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
       >
         <div className="rental-panel-header">
@@ -170,6 +179,7 @@ const RentalPanel = ({ target, onClose, onContinue }) => {
             type="button"
             className="rental-panel-close"
             onClick={onClose}
+            aria-label="Close"
           >
             ×
           </button>

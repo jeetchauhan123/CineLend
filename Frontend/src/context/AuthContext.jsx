@@ -1,6 +1,42 @@
-import { createContext, useContext, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import axios from "axios";
 
 const AuthContext = createContext(null);
+
+// Longest delay setTimeout can handle (about 24.8 days)
+const MAX_TIMEOUT_MS = 2147483647;
+
+// Read the expiry time (in milliseconds) from a JWT, or null if unreadable
+const getTokenExpiry = (token) => {
+  try {
+    const payload = token.split(".")[1];
+
+    const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
+
+    const { exp } = JSON.parse(json);
+
+    return typeof exp === "number" ? exp * 1000 : null;
+  } catch {
+    return null;
+  }
+};
+
+const isTokenExpired = (token) => {
+  const expiry = getTokenExpiry(token);
+
+  return expiry !== null && Date.now() >= expiry;
+};
+
+const clearStoredAuth = () => {
+  localStorage.removeItem("auth");
+  sessionStorage.removeItem("auth");
+};
 
 const getStoredAuth = () => {
   const storedAuth =
@@ -14,10 +50,21 @@ const getStoredAuth = () => {
   }
 
   try {
-    return JSON.parse(storedAuth);
+    const parsedAuth = JSON.parse(storedAuth);
+
+    // An expired login is discarded instead of being treated as signed in
+    if (parsedAuth.token && isTokenExpired(parsedAuth.token)) {
+      clearStoredAuth();
+
+      return {
+        user: null,
+        token: null,
+      };
+    }
+
+    return parsedAuth;
   } catch {
-    localStorage.removeItem("auth");
-    sessionStorage.removeItem("auth");
+    clearStoredAuth();
 
     return {
       user: null,
@@ -36,8 +83,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     // Clear previous authentication
-    localStorage.removeItem("auth");
-    sessionStorage.removeItem("auth");
+    clearStoredAuth();
 
     // Remember Me ON → localStorage
     // Remember Me OFF → sessionStorage
@@ -48,15 +94,14 @@ export const AuthProvider = ({ children }) => {
     setAuth(authData);
   };
 
-  const logout = () => {
-    localStorage.removeItem("auth");
-    sessionStorage.removeItem("auth");
+  const logout = useCallback(() => {
+    clearStoredAuth();
 
     setAuth({
       user: null,
       token: null,
     });
-  };
+  }, []);
 
   const updateUser = (updatedUser) => {
     const authData = {
@@ -72,6 +117,75 @@ export const AuthProvider = ({ children }) => {
 
     setAuth(authData);
   };
+
+  // Sign the user out automatically when the token expires
+  useEffect(() => {
+    if (!auth.token) return;
+
+    const expiry = getTokenExpiry(auth.token);
+
+    if (expiry === null) return;
+
+    const checkExpiry = () => {
+      if (Date.now() >= expiry) {
+        logout();
+      }
+    };
+
+    // Already expired?
+    checkExpiry();
+
+    const remaining = expiry - Date.now();
+
+    const timer =
+      remaining > 0
+        ? setTimeout(checkExpiry, Math.min(remaining, MAX_TIMEOUT_MS))
+        : null;
+
+    // A sleeping laptop or background tab can miss the timer,
+    // so check again whenever the tab becomes visible.
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        checkExpiry();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      if (timer) {
+        clearTimeout(timer);
+      }
+
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [auth.token, logout]);
+
+  // Sign out when the server says the token itself is no longer valid.
+  // Only the auth middleware's own messages count, so a wrong password
+  // (also a 401) never logs the user out.
+  useEffect(() => {
+    const interceptorId = axios.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        const message = error.response?.data?.message;
+
+        if (
+          error.response?.status === 401 &&
+          (message === "Invalid or expired token" ||
+            message === "Authentication required")
+        ) {
+          logout();
+        }
+
+        return Promise.reject(error);
+      },
+    );
+
+    return () => {
+      axios.interceptors.response.eject(interceptorId);
+    };
+  }, [logout]);
 
   return (
     <AuthContext.Provider

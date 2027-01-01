@@ -50,8 +50,12 @@ function HomeMovies() {
   const [topRated, setTopRated] = useState([]);
   const [recommendedMovies, setRecommendedMovies] = useState([]);
   const [trySomethingNew, setTrySomethingNew] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Ignore the result if the page was left before the requests finished
+    let isCurrent = true;
+
     const fetchHomeMovies = async () => {
       const preferences = getPreferences();
       const selectedGenres = preferences.genres;
@@ -81,6 +85,8 @@ function HomeMovies() {
         axios.get(`${API_URL}/movies?sort=random&limit=20&hasPoster=true`),
       ]);
 
+      if (!isCurrent) return;
+
       const [
         topStreamingMovies,
         trendingList,
@@ -102,9 +108,14 @@ function HomeMovies() {
       setTopRated(topRatedList);
       setRecommendedMovies(recommended);
       setTrySomethingNew(differentMovies);
+      setLoading(false);
     };
 
     fetchHomeMovies();
+
+    return () => {
+      isCurrent = false;
+    };
   }, []);
 
   const preferences = getPreferences();
@@ -116,6 +127,7 @@ function HomeMovies() {
         title="Top Streaming"
         subtitle="Recently updated in our catalog"
         movies={topStreaming}
+        loading={loading}
         viewAllTo="/discover?sort=updated"
       />
 
@@ -123,6 +135,7 @@ function HomeMovies() {
         title="Trending Now"
         subtitle="What everyone's talking about"
         movies={trendingMovies}
+        loading={loading}
         viewAllTo="/discover?sort=recent"
       />
 
@@ -130,6 +143,7 @@ function HomeMovies() {
         title="Top Rated"
         subtitle="Critically acclaimed favorites"
         movies={topRated}
+        loading={loading}
         viewAllTo="/discover?sort=rating"
       />
 
@@ -141,6 +155,7 @@ function HomeMovies() {
             : "Random picks to discover"
         }
         movies={recommendedMovies}
+        loading={loading}
         viewAllTo={
           hasPreferences
             ? `/discover?genres=${encodeURIComponent(
@@ -154,6 +169,7 @@ function HomeMovies() {
         title="Try Something New"
         subtitle="Step outside your comfort zone"
         movies={trySomethingNew}
+        loading={loading}
         viewAllTo="/discover?sort=random"
       />
     </>

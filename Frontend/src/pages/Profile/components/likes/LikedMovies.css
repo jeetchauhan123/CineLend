@@ -1,0 +1,294 @@
+.liked-movies {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  color: var(--text-primary);
+}
+
+/* Back button */
+
+.liked-back-btn {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+
+  gap: 8px;
+
+  padding: 9px 16px;
+
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+
+  background: var(--button-bg);
+  color: var(--text-primary);
+
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.liked-back-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Header */
+
+.liked-header > span:first-child {
+  display: block;
+
+  margin-bottom: 6px;
+
+  color: var(--accent);
+
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.liked-title-row {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+}
+
+.liked-title-row h2 {
+  margin: 0;
+
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  line-height: 1.1;
+}
+
+.liked-count {
+  display: grid;
+
+  min-width: 30px;
+  height: 30px;
+
+  padding: 0 10px;
+
+  place-items: center;
+
+  border-radius: 999px;
+
+  background: var(--accent);
+  color: #ffffff;
+
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.liked-header p {
+  margin: 8px 0 0;
+
+  color: var(--text-secondary);
+
+  font-size: 0.95rem;
+}
+
+/* Messages */
+
+.liked-error {
+  padding: 12px 16px;
+
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  border-radius: 12px;
+
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+
+  font-size: 0.9rem;
+}
+
+.liked-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 220px;
+
+  padding: 32px 20px;
+
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+
+  background: var(--panel-bg);
+
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.liked-status strong {
+  color: var(--text-primary);
+
+  font-size: 1.1rem;
+}
+
+.liked-status p {
+  margin: 0;
+
+  font-size: 0.92rem;
+}
+
+.liked-explore-link {
+  margin-top: 6px;
+
+  color: var(--accent);
+
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.liked-explore-link:hover {
+  text-decoration: underline;
+}
+
+/* Grid */
+
+.liked-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 18px;
+}
+
+.liked-card {
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+
+  background: var(--panel-bg);
+}
+
+.liked-poster {
+  display: block;
+
+  aspect-ratio: 2 / 3;
+
+  overflow: hidden;
+
+  background: var(--skeleton-bg);
+}
+
+.liked-poster img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+
+  transition: transform 0.3s ease;
+}
+
+.liked-poster:hover img {
+  transform: scale(1.04);
+}
+
+.liked-no-poster {
+  display: grid;
+
+  width: 100%;
+  height: 100%;
+
+  place-items: center;
+
+  color: var(--text-secondary);
+
+  font-size: 0.85rem;
+}
+
+.liked-info {
+  display: flex;
+  flex-direction: column;
+
+  gap: 6px;
+
+  padding: 12px 14px 14px;
+}
+
+.liked-movie-title {
+  display: -webkit-box;
+
+  overflow: hidden;
+
+  color: var(--text-primary);
+
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+a.liked-movie-title:hover {
+  color: var(--accent);
+}
+
+.liked-meta {
+  color: var(--text-secondary);
+
+  font-size: 0.8rem;
+}
+
+.liked-remove {
+  margin-top: 6px;
+
+  padding: 9px 12px;
+
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+
+  background: var(--button-bg);
+  color: var(--text-primary);
+
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.liked-remove:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.liked-remove:disabled {
+  opacity: 0.6;
+
+  cursor: default;
+}
+
+@media (max-width: 520px) {
+  .liked-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .liked-info {
+    padding: 10px 10px 12px;
+  }
+}

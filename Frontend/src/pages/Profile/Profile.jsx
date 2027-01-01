@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 
 import { useAuth } from "../../context/AuthContext";
 
@@ -8,12 +9,29 @@ import ProfileHeader from "./components/ProfileHeader";
 import ProfileNavigation from "./components/ProfileNavigation";
 import ProfileOverview from "./components/overview/ProfileOverview";
 import RentedMovies from "./components/rented/RentedMovies";
+import LikedMovies from "./components/likes/LikedMovies";
 import Collections from "./components/collections/Collections";
 import MyComments from "./components/comments/MyComments";
 import AccountSettings from "./components/account/AccountSettings";
 
+const VALID_SECTIONS = [
+  "overview",
+  "rented",
+  "likes",
+  "collections",
+  "comments",
+  "account",
+];
+
 function Profile() {
-  const [activeSection, setActiveSection] = useState("overview");
+  const location = useLocation();
+
+  // Other pages can open a specific section, e.g. navigate("/profile", { state: { section: "rented" } })
+  const [activeSection, setActiveSection] = useState(() =>
+    VALID_SECTIONS.includes(location.state?.section)
+      ? location.state.section
+      : "overview",
+  );
   const [profileUser, setProfileUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -58,6 +76,9 @@ function Profile() {
     switch (activeSection) {
       case "rented":
         return <RentedMovies onBack={showOverview} />;
+
+      case "likes":
+        return <LikedMovies onBack={showOverview} />;
 
       case "collections":
         return <Collections onBack={showOverview} />;

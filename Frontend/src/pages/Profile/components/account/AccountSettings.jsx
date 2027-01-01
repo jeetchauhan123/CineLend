@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../../../context/AuthContext";
+import useModalA11y from "../../../../hooks/useModalA11y";
 import "./AccountSettings.css";
 
 function AccountSettings({ onBack }) {
@@ -234,6 +235,9 @@ function AccountSettings({ onBack }) {
     setDeletePassword("");
     setDeleteError("");
   };
+
+  // Escape key, focus handling and page-scroll lock for the delete dialog
+  const deleteDialogRef = useModalA11y(Boolean(deleteStep), cancelDelete);
 
   const confirmDeleteAccount = async () => {
     if (!deletePassword.trim()) {
@@ -511,9 +515,11 @@ function AccountSettings({ onBack }) {
         <div className="account-delete-overlay">
           <div
             className="account-delete-modal"
+            ref={deleteDialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="delete-account-title"
+            tabIndex={-1}
           >
             {deleteStep === "confirm" ? (
               <>

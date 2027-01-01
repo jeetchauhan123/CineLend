@@ -2,8 +2,28 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "./MovieRow.css";
 import MovieCard from "./MovieCard";
+import Skeleton from "../Skeleton/Skeleton";
 
-function MovieRow({ title, movies, subtitle, viewAllTo = "/discover" }) {
+const SKELETON_CARD_COUNT = 6;
+
+const skeletonCardStyle = {
+  flex: "0 0 auto",
+  width: "clamp(140px, 42vw, 240px)",
+};
+
+const emptyMessageStyle = {
+  padding: "40px 8px",
+  color: "var(--text-secondary)",
+  fontSize: "0.95rem",
+};
+
+function MovieRow({
+  title,
+  movies,
+  subtitle,
+  viewAllTo = "/discover",
+  loading = false,
+}) {
   const rowRef = useRef(null);
 
   const [isDragging, setIsDragging] = useState(false);
@@ -128,8 +148,6 @@ function MovieRow({ title, movies, subtitle, viewAllTo = "/discover" }) {
   };
 
   useEffect(() => {
-    updateFades();
-
     // Stops dragging even when the mouse is released
     // outside the movie row
     window.addEventListener("mouseup", stopDragging);
@@ -138,6 +156,13 @@ function MovieRow({ title, movies, subtitle, viewAllTo = "/discover" }) {
       window.removeEventListener("mouseup", stopDragging);
     };
   }, []);
+
+  // Recalculate the scroll fades whenever the row content changes
+  useEffect(() => {
+    updateFades();
+  }, [movies, loading]);
+
+  const isEmpty = !loading && movies.length === 0;
 
   return (
     <section className="movie-row">
@@ -163,7 +188,12 @@ function MovieRow({ title, movies, subtitle, viewAllTo = "/discover" }) {
           ${showRightFade ? "show-right-fade" : ""}
         `}
       >
-        <button className="nav-btn left" onClick={scrollLeft}>
+        <button
+          type="button"
+          className="nav-btn left"
+          onClick={scrollLeft}
+          aria-label={`Scroll ${title} left`}
+        >
           ❮
         </button>
 
@@ -178,12 +208,37 @@ function MovieRow({ title, movies, subtitle, viewAllTo = "/discover" }) {
           onClickCapture={handleClickCapture}
           onDragStart={(e) => e.preventDefault()}
         >
-          {movies.map((movie) => (
-            <MovieCard key={movie._id} movie={movie} />
-          ))}
+          {loading &&
+            Array.from({ length: SKELETON_CARD_COUNT }).map((_, index) => (
+              <div key={`skeleton-${index}`} style={skeletonCardStyle}>
+                <Skeleton width="100%" height="300px" borderRadius="12px" />
+
+                <div style={{ marginTop: "12px" }}>
+                  <Skeleton width="75%" height="16px" borderRadius="6px" />
+                </div>
+
+                <div style={{ marginTop: "8px" }}>
+                  <Skeleton width="40%" height="12px" borderRadius="6px" />
+                </div>
+              </div>
+            ))}
+
+          {isEmpty && (
+            <p style={emptyMessageStyle}>No movies to show right now.</p>
+          )}
+
+          {!loading &&
+            movies.map((movie) => (
+              <MovieCard key={movie._id} movie={movie} />
+            ))}
         </div>
 
-        <button className="nav-btn right" onClick={scrollRight}>
+        <button
+          type="button"
+          className="nav-btn right"
+          onClick={scrollRight}
+          aria-label={`Scroll ${title} right`}
+        >
           ❯
         </button>
       </div>

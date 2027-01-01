@@ -1,14 +1,24 @@
 import axios from "axios";
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
 
 import { useAuth } from "../../../../context/AuthContext";
+import useModalA11y from "../../../../hooks/useModalA11y";
 
 import "./CollectionModal.css";
 
 const CollectionModal = ({ movieId, isOpen, onClose }) => {
-  const navigate = useNavigate();
   const { token } = useAuth();
+
+  // Escape key, focus handling and page-scroll lock for the dialog
+  const dialogRef = useModalA11y(isOpen, onClose);
+
+  // Keep the latest onClose without making the loading effect depend on it.
+  // The parent passes a new function on every render.
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   const [collections, setCollections] = useState([]);
   const [collectionsLoading, setCollectionsLoading] = useState(false);
@@ -31,9 +41,12 @@ const CollectionModal = ({ movieId, isOpen, onClose }) => {
     }
 
     if (!token) {
-      onClose();
+      onCloseRef.current();
       return;
     }
+
+    // Ignore the response if the popup closed or the movie changed meanwhile
+    let isCurrent = true;
 
     const getCollections = async () => {
       try {
@@ -49,20 +62,30 @@ const CollectionModal = ({ movieId, isOpen, onClose }) => {
           },
         );
 
+        if (!isCurrent) return;
+
         setCollections(response.data.collections || []);
       } catch (error) {
+        if (!isCurrent) return;
+
         console.error("Error loading collections:", error);
 
         setCollectionError(
           error.response?.data?.message || "Failed to load collections.",
         );
       } finally {
-        setCollectionsLoading(false);
+        if (isCurrent) {
+          setCollectionsLoading(false);
+        }
       }
     };
 
     getCollections();
-  }, [isOpen, token, navigate, onClose, movieId]);
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [isOpen, token, movieId]);
 
   const setCollectionProcessing = (collectionId, processing) => {
     setProcessingCollections((previous) => {
@@ -251,6 +274,11 @@ const CollectionModal = ({ movieId, isOpen, onClose }) => {
     <div className="collection-modal__backdrop" onClick={onClose}>
       <div
         className="collection-modal"
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Manage collections"
+        tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
       >
         <div className="collection-modal__header">

@@ -48,6 +48,23 @@
   font-weight: 600;
 }
 
+.filter-header-actions {
+  display: flex;
+
+  align-items: center;
+
+  gap: 14px;
+}
+
+/* Drawer-only controls: hidden on desktop */
+.filter-drawer-close {
+  display: none;
+}
+
+.filter-drawer-apply {
+  display: none;
+}
+
 .filter-coming-soon {
   color: var(--text-secondary);
 
@@ -116,4 +133,55 @@
 
 .filter-content::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 0, 0, 0.65);
+}
+
+/* =========================
+   DRAWER CONTROLS (tablet and phone)
+========================= */
+
+@media (max-width: 900px) {
+  .filter-header .filter-drawer-close {
+    display: grid;
+
+    width: 34px;
+    height: 34px;
+
+    place-items: center;
+
+    border-radius: 50%;
+
+    background: var(--button-bg);
+
+    color: var(--text-primary);
+
+    font-size: 1rem;
+  }
+
+  .filter-drawer-apply {
+    display: block;
+
+    flex-shrink: 0;
+
+    width: 100%;
+    height: 48px;
+
+    margin-top: 14px;
+
+    border: none;
+
+    border-radius: 12px;
+
+    background: #e50914;
+
+    color: #ffffff;
+
+    font: inherit;
+    font-weight: 700;
+
+    cursor: pointer;
+  }
+
+  .filter-drawer-apply:hover {
+    background: #f6121d;
+  }
 }

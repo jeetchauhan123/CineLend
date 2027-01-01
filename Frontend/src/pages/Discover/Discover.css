@@ -182,6 +182,14 @@ MOVIE GRID SKELETON
   font-size: 0.85rem;
 }
 
+.results-actions {
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+}
+
 .results-info{
 
     margin-bottom:18px;
@@ -192,6 +200,87 @@ MOVIE GRID SKELETON
     color:var(--text-secondary);
 
     font-size:.9rem;
+}
+
+/* =========================
+   FILTER DRAWER TOGGLE (shown on tablet and phone only)
+========================= */
+
+.discover-filters-toggle {
+  display: none;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 8px;
+
+  height: 46px;
+
+  padding: 0 18px;
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+
+  border-radius: 14px;
+
+  background: var(--panel-bg);
+
+  color: var(--text-primary);
+
+  font-family: inherit;
+
+  font-size: 0.88rem;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  flex-shrink: 0;
+
+  backdrop-filter: blur(16px);
+
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.discover-filters-toggle:hover {
+  border-color: rgba(229, 72, 77, 0.5);
+}
+
+.discover-filters-badge {
+  display: grid;
+
+  min-width: 20px;
+  height: 20px;
+
+  padding: 0 6px;
+
+  place-items: center;
+
+  border-radius: 999px;
+
+  background: var(--accent);
+
+  color: #ffffff;
+
+  font-size: 0.72rem;
+
+  font-weight: 700;
+}
+
+/* Dark overlay behind the drawer (only rendered while the drawer is open) */
+
+.discover-filters-backdrop {
+  display: none;
+
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 2999;
+
+  background: rgba(0, 0, 0, 0.55);
 }
 
 /* =========================
@@ -582,8 +671,56 @@ MOVIE GRID SKELETON
     grid-template-columns: 1fr;
   }
 
-  .discover-filters {
-    display: none;
+  /* Filters button and dark backdrop become available */
+  .discover-filters-toggle {
+    display: inline-flex;
+  }
+
+  .discover-filters-backdrop {
+    display: block;
+  }
+
+  /* The sidebar becomes a slide-in drawer instead of being hidden */
+  .discover-content .discover-filters {
+    position: fixed;
+
+    top: 0;
+    left: 0;
+    bottom: 0;
+
+    z-index: 3000;
+
+    width: min(380px, 90vw);
+
+    height: 100vh;
+    height: 100dvh;
+
+    padding: 20px;
+
+    border-radius: 0 20px 20px 0;
+
+    background: var(--bg-secondary);
+
+    backdrop-filter: none;
+
+    transform: translateX(-105%);
+
+    /* Closed drawer must not be reachable by keyboard or screen reader */
+    visibility: hidden;
+
+    transition:
+      transform 0.28s ease,
+      visibility 0s linear 0.28s;
+  }
+
+  .discover-content .discover-filters.discover-filters-open {
+    transform: translateX(0);
+
+    visibility: visible;
+
+    transition:
+      transform 0.28s ease,
+      visibility 0s;
   }
 }
 
@@ -596,6 +733,16 @@ MOVIE GRID SKELETON
     align-items: flex-start;
 
     flex-direction: column;
+  }
+
+  .results-actions {
+    width: 100%;
+  }
+
+  .results-actions .sort-control {
+    flex: 1;
+
+    min-width: 0;
   }
 }
 
@@ -630,4 +777,3 @@ MOVIE GRID SKELETON
     width: 24px;
   }
 }
-

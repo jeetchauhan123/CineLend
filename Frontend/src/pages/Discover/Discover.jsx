@@ -15,6 +15,19 @@ import Skeleton from "../../components/Skeleton/Skeleton";
 
 import { DEFAULT_FILTERS, SORT_OPTIONS } from "../../constants/discover";
 
+// Filter fields that hold a single value (not a list)
+const SINGLE_VALUE_FILTER_KEYS = [
+  "minRating",
+  "maxRating",
+  "yearFrom",
+  "yearTo",
+  "runtimeMin",
+  "runtimeMax",
+  "cast",
+  "director",
+  "writer",
+];
+
 function MovieGridSkeleton() {
   return (
     <div className="discover-grid discover-grid-skeleton">
@@ -90,6 +103,9 @@ function Discover() {
   const [isSortOpen, setIsSortOpen] = useState(false);
   const sortRef = useRef(null);
 
+  // Filter drawer (tablet and phone)
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -112,6 +128,19 @@ function Discover() {
   const selectedSort =
     SORT_OPTIONS.find((option) => option.value === sort) || SORT_OPTIONS[0];
 
+  // How many filters are currently applied (shown on the Filters button)
+  const activeFilterCount =
+    filterState.genres.length +
+    filterState.languages.length +
+    filterState.countries.length +
+    filterState.rated.length +
+    SINGLE_VALUE_FILTER_KEYS.filter(
+      (key) =>
+        filterState[key] !== "" &&
+        filterState[key] !== null &&
+        filterState[key] !== undefined,
+    ).length;
+
   // Close sort menu when clicking outside it.
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -126,6 +155,38 @@ function Discover() {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
+  // Filter drawer behaviour: lock page scroll, close on Escape,
+  // and close if the window grows back to desktop size.
+  useEffect(() => {
+    if (!isFiltersOpen) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsFiltersOpen(false);
+      }
+    };
+
+    const handleResize = () => {
+      if (window.innerWidth > 900) {
+        setIsFiltersOpen(false);
+      }
+    };
+
+    const previousOverflow = document.body.style.overflow;
+
+    document.body.style.overflow = "hidden";
+
+    document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+
+      document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", handleResize);
+    };
+  }, [isFiltersOpen]);
 
   // Fetch available filter options once.
   useEffect(() => {
@@ -349,11 +410,20 @@ function Discover() {
               setPage(1);
             }}
             placeholder="Search movies..."
+            aria-label="Search movies"
           />
         </div>
       </section>
 
       <section className="discover-content">
+        {/* Dark overlay behind the filter drawer (tablet and phone only) */}
+        {isFiltersOpen && (
+          <div
+            className="discover-filters-backdrop"
+            onClick={() => setIsFiltersOpen(false)}
+          />
+        )}
+
         <DiscoverSidebar
           filters={filters}
           filterState={filterState}
@@ -361,6 +431,8 @@ function Discover() {
           onFilterChange={handleFilterChange}
           onClear={clearFilters}
           clearSignal={clearSignal}
+          isOpen={isFiltersOpen}
+          onClose={() => setIsFiltersOpen(false)}
         />
 
         <div className="discover-results">
@@ -369,50 +441,69 @@ function Discover() {
               <h2>Explore Movies</h2>
             </div>
 
-            <div
-              className={`sort-control ${
-                isSortOpen ? "sort-control-open" : ""
-              }`}
-              ref={sortRef}
-            >
+            <div className="results-actions">
+              {/* Opens the filter drawer (tablet and phone only) */}
               <button
                 type="button"
-                className="sort-button"
-                onClick={() => setIsSortOpen((previous) => !previous)}
-                aria-expanded={isSortOpen}
-                aria-haspopup="listbox"
+                className="discover-filters-toggle"
+                onClick={() => setIsFiltersOpen(true)}
+                aria-haspopup="dialog"
+                aria-expanded={isFiltersOpen}
               >
-                <span>{selectedSort.label}</span>
+                <span>Filters</span>
 
-                <span className="sort-arrow">▾</span>
+                {activeFilterCount > 0 && (
+                  <span className="discover-filters-badge">
+                    {activeFilterCount}
+                  </span>
+                )}
               </button>
 
-              {isSortOpen && (
-                <div className="sort-menu" role="listbox">
-                  {SORT_OPTIONS.map((option) => (
-                    <button
-                      key={option.value}
-                      type="button"
-                      role="option"
-                      aria-selected={sort === option.value}
-                      className={`sort-option ${
-                        sort === option.value ? "sort-option-active" : ""
-                      }`}
-                      onClick={() => {
-                        setSort(option.value);
-                        setPage(1);
-                        setIsSortOpen(false);
-                      }}
-                    >
-                      <span>{option.label}</span>
+              <div
+                className={`sort-control ${
+                  isSortOpen ? "sort-control-open" : ""
+                }`}
+                ref={sortRef}
+              >
+                <button
+                  type="button"
+                  className="sort-button"
+                  onClick={() => setIsSortOpen((previous) => !previous)}
+                  aria-expanded={isSortOpen}
+                  aria-haspopup="listbox"
+                >
+                  <span>{selectedSort.label}</span>
 
-                      {sort === option.value && (
-                        <span className="sort-check">✓</span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              )}
+                  <span className="sort-arrow">▾</span>
+                </button>
+
+                {isSortOpen && (
+                  <div className="sort-menu" role="listbox">
+                    {SORT_OPTIONS.map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        role="option"
+                        aria-selected={sort === option.value}
+                        className={`sort-option ${
+                          sort === option.value ? "sort-option-active" : ""
+                        }`}
+                        onClick={() => {
+                          setSort(option.value);
+                          setPage(1);
+                          setIsSortOpen(false);
+                        }}
+                      >
+                        <span>{option.label}</span>
+
+                        {sort === option.value && (
+                          <span className="sort-check">✓</span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
@@ -447,12 +538,13 @@ function Discover() {
           )}
 
           {!loading && !error && totalPages > 1 && (
-            <div className="pagination">
+            <nav className="pagination" aria-label="Pagination">
               {/* First */}
               <button
                 type="button"
                 className="pagination-arrow"
                 disabled={page === 1}
+                aria-label="First page"
                 onClick={() => {
                   setPage(1);
 
@@ -470,6 +562,7 @@ function Discover() {
                 type="button"
                 className="pagination-arrow"
                 disabled={page === 1}
+                aria-label="Previous page"
                 onClick={() => {
                   setPage((previous) => previous - 1);
 
@@ -489,6 +582,7 @@ function Discover() {
                     <span
                       key={`ellipsis-${index}`}
                       className="pagination-ellipsis"
+                      aria-hidden="true"
                     >
                       …
                     </span>
@@ -500,6 +594,8 @@ function Discover() {
                         page === item ? "pagination-page-active" : ""
                       }`}
                       disabled={page === item}
+                      aria-label={`Page ${item}`}
+                      aria-current={page === item ? "page" : undefined}
                       onClick={() => {
                         setPage(item);
 
@@ -520,6 +616,7 @@ function Discover() {
                 type="button"
                 className="pagination-arrow"
                 disabled={page === totalPages}
+                aria-label="Next page"
                 onClick={() => {
                   setPage((previous) => previous + 1);
 
@@ -537,6 +634,7 @@ function Discover() {
                 type="button"
                 className="pagination-arrow"
                 disabled={page === totalPages}
+                aria-label="Last page"
                 onClick={() => {
                   setPage(totalPages);
 
@@ -548,7 +646,7 @@ function Discover() {
               >
                 Last
               </button>
-            </div>
+            </nav>
           )}
         </div>
       </section>

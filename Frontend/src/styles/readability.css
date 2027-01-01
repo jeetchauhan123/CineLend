@@ -1,0 +1,267 @@
+/* =========================================================
+   READABILITY FIXES
+
+   1. iPhone Safari zooms the whole page when a text input
+      smaller than 16px gets focus. On phones and tablets,
+      every text field is therefore 16px.
+
+   2. Many small-screen styles shrink text to 7-10px or draw
+      it at 40-50% opacity. The rules below raise those to
+      readable values (labels 11px+, body/button text 12px+,
+      faint text 70%+).
+
+   Rules use the `:root` prefix so they win over the original
+   component styles (which load earlier or at equal weight).
+========================================================= */
+
+/* ---------------------------------------------------------
+   1. NO ZOOM ON FOCUS (iPhone)
+--------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  :is(
+      select,
+      textarea,
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"])
+    ) {
+    font-size: 16px;
+  }
+}
+
+/* ---------------------------------------------------------
+   2. CART
+--------------------------------------------------------- */
+
+:root .cart-item-genres span,
+:root .cart-item-pricing span,
+:root .cart-item-meta,
+:root .rental-options-header span {
+  font-size: 11px;
+}
+
+:root .cart-rent-button,
+:root .cart-remove-button,
+:root .cart-rent-all-button,
+:root .cart-clear-button,
+:root .rental-checkout-button {
+  font-size: 12px;
+}
+
+/* ---------------------------------------------------------
+   3. RENTAL OPTIONS PANEL
+--------------------------------------------------------- */
+
+:root .rental-panel-eyebrow,
+:root .rental-package-card small,
+:root .rental-package-card span,
+:root .rental-selected-summary span,
+:root .rental-summary-heading small,
+:root .rental-all-movie,
+:root .custom-all-movie,
+:root .custom-back-button,
+:root .custom-rental-top > span,
+:root .custom-days-input > span,
+:root .custom-rental-content p,
+:root .custom-rental-summary > div:first-child small {
+  font-size: 11px;
+}
+
+:root .rental-panel-header p,
+:root .rental-continue-button {
+  font-size: 12px;
+}
+
+/* ---------------------------------------------------------
+   4. PAYMENT PAGE
+--------------------------------------------------------- */
+
+:root .payment-method span,
+:root .payment-order-heading span,
+:root .payment-summary-label,
+:root .payment-demo-note,
+:root .payment-movie-info span,
+:root .payment-order-heading strong {
+  font-size: 11px;
+}
+
+:root .payment-heading p,
+:root .payment-notice p,
+:root .payment-notice strong,
+:root .payment-movie-info h3,
+:root .payment-movie > strong,
+:root .payment-summary-row,
+:root .payment-summary-row strong,
+:root .payment-confirm-button,
+:root .payment-back-button,
+:root .payment-error {
+  font-size: 12px;
+}
+
+/* ---------------------------------------------------------
+   5. PROFILE OVERVIEW
+--------------------------------------------------------- */
+
+:root .profile-overview-eyebrow,
+:root .profile-overview-section-label span,
+:root .profile-card-title > span,
+:root .profile-live-label,
+:root .profile-card-heading > button,
+:root .profile-card-heading > a,
+:root .profile-rented-poster-info strong,
+:root .profile-expiry,
+:root .profile-rented-data button,
+:root .profile-rented-empty a,
+:root .profile-card-action,
+:root .profile-explore-copy p,
+:root .profile-explore-button {
+  font-size: 11px;
+}
+
+:root .profile-rented-poster-info span {
+  font-size: 10px;
+}
+
+:root .profile-rented-empty p,
+:root .profile-explore-copy strong,
+:root .profile-stat-body span {
+  font-size: 12px;
+}
+
+/* Faint text: raise opacity */
+
+:root .profile-overview-eyebrow,
+:root .profile-overview-section-label span,
+:root .profile-card-title > span,
+:root .profile-live-label,
+:root .profile-expiry,
+:root .profile-rented-empty p,
+:root .profile-stat-body span,
+:root .profile-explore-copy p {
+  opacity: 0.7;
+}
+
+:root .profile-overview-intro p,
+:root .profile-card-heading > button,
+:root .profile-card-heading > a,
+:root .profile-rented-data button,
+:root .profile-card-action {
+  opacity: 0.75;
+}
+
+:root .profile-rented-empty a,
+:root .profile-explore-button {
+  opacity: 0.8;
+}
+
+:root .profile-rented-poster-info span {
+  opacity: 0.85;
+}
+
+/* Hover keeps the full-strength look */
+
+:root .profile-card-heading > button:hover,
+:root .profile-card-heading > a:hover,
+:root .profile-rented-data button:hover,
+:root .profile-rented-empty a:hover,
+:root .profile-explore-button:hover,
+:root .profile-stat-card:hover .profile-card-action {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------
+   6. RENTED MOVIES
+--------------------------------------------------------- */
+
+:root .rented-movie-poster-placeholder,
+:root .rented-movie-status,
+:root .rented-movie-meta,
+:root .rented-movie-return {
+  font-size: 11px;
+}
+
+/* ---------------------------------------------------------
+   7. COLLECTIONS
+--------------------------------------------------------- */
+
+:root .collections-heading > span,
+:root .collection-detail-label,
+:root .collections-count,
+:root .collection-movie-no-poster {
+  font-size: 11px;
+}
+
+:root .collection-card-footer > span:first-child {
+  font-size: clamp(11px, 2.5cqi, 12px);
+}
+
+:root .collection-open {
+  font-size: clamp(11px, 2.7cqi, 13px);
+}
+
+:root .collection-movie-info span {
+  font-size: clamp(11px, 6.2cqi, 12.5px);
+}
+
+/* Faint text: raise opacity */
+
+:root .collections-heading > span,
+:root .collection-detail-label,
+:root .collections-empty-state p,
+:root .collection-detail-empty p,
+:root .collection-movie-info span {
+  opacity: 0.7;
+}
+
+:root .collections-header p,
+:root .collection-detail-header p,
+:root .collections-back-btn {
+  opacity: 0.75;
+}
+
+:root .collections-back-btn:hover {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------
+   8. MY COMMENTS
+--------------------------------------------------------- */
+
+:root .comments-header > div > span,
+:root .comments-count,
+:root .my-comment-no-poster,
+:root .my-comment-label,
+:root .my-comment-meta,
+:root .my-comment-year {
+  font-size: 11px;
+}
+
+:root .my-comment-text,
+:root .my-comment-link {
+  font-size: 12px;
+}
+
+/* Faint text: raise opacity */
+
+:root .comments-header > div > span,
+:root .comments-empty-state p,
+:root .my-comment-year,
+:root .my-comment-meta {
+  opacity: 0.7;
+}
+
+:root .comments-header p,
+:root .comments-back-btn {
+  opacity: 0.75;
+}
+
+:root .my-comment-label {
+  opacity: 0.65;
+}
+
+:root .my-comment-text {
+  opacity: 0.9;
+}
+
+:root .comments-back-btn:hover {
+  opacity: 1;
+}

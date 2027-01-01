@@ -4,7 +4,44 @@ const Movie = require("../models/Movie");
 const Cart = require("../models/Cart");
 const { calculateRentalPrice } = require("../utils/pricing");
 
-const createRental = async (req, res) => {
+/*
+ * Rental requests from the same user are processed one at a time.
+ * Without this, two simultaneous payments could both pass the
+ * "already rented" check before either one is saved.
+ */
+const userRentalLocks = new Map();
+
+const runExclusiveForUser = async (userId, task) => {
+  const key = String(userId);
+
+  const previous = userRentalLocks.get(key) || Promise.resolve();
+
+  let release;
+
+  const current = new Promise((resolve) => {
+    release = resolve;
+  });
+
+  const chained = previous.then(() => current);
+
+  userRentalLocks.set(key, chained);
+
+  // Wait for this user's earlier request (if any) to finish
+  await previous;
+
+  try {
+    return await task();
+  } finally {
+    release();
+
+    // Clean up when nobody else is waiting
+    if (userRentalLocks.get(key) === chained) {
+      userRentalLocks.delete(key);
+    }
+  }
+};
+
+const createRentalForUser = async (req, res) => {
   try {
     const { items } = req.body;
 
@@ -176,6 +213,10 @@ const createRental = async (req, res) => {
   }
 };
 
+// One user's rental requests never run at the same time
+const createRental = (req, res) =>
+  runExclusiveForUser(req.user.userId, () => createRentalForUser(req, res));
+
 const getMyRentals = async (req, res) => {
   try {
     const rentals = await Rental.find({
@@ -199,7 +240,36 @@ const getMyRentals = async (req, res) => {
       }
     }
 
-    return res.status(200).json(rentals);
+    // Load every poster in ONE query so the frontend does not need a
+    // separate request per rented movie.
+    const movieIds = [
+      ...new Set(
+        rentals.flatMap((rental) =>
+          rental.items.map((item) => String(item.movieId)),
+        ),
+      ),
+    ];
+
+    const movies = await Movie.find({ _id: { $in: movieIds } })
+      .select("poster")
+      .lean();
+
+    const posterMap = new Map(
+      movies.map((movie) => [String(movie._id), movie.poster || ""]),
+    );
+
+    const rentalsWithPosters = rentals.map((rental) => {
+      const rentalObject = rental.toObject();
+
+      rentalObject.items = rentalObject.items.map((item) => ({
+        ...item,
+        poster: posterMap.get(String(item.movieId)) || "",
+      }));
+
+      return rentalObject;
+    });
+
+    return res.status(200).json(rentalsWithPosters);
   } catch (error) {
     console.error("Get rentals error:", error);
 

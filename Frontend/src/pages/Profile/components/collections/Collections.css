@@ -138,6 +138,133 @@ body.dark .collections {
 }
 
 /* =========================================================
+   CREATE / RENAME FORM
+========================================================= */
+
+.collection-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  margin-top: 24px;
+  padding: 20px;
+
+  border: 1px solid var(--c-card-border);
+  border-radius: 16px;
+  background: var(--c-card-bg);
+  box-shadow: var(--c-card-shadow);
+}
+
+.collection-form h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.collection-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.collection-form-field span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0.6;
+}
+
+.collection-form-field input,
+.collection-form-field textarea {
+  width: 100%;
+
+  padding: 10px 12px;
+
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+
+  background: var(--button-bg);
+  color: var(--text-primary);
+
+  font-family: inherit;
+  font-size: 13px;
+
+  resize: vertical;
+}
+
+.collection-form-field input:focus,
+.collection-form-field textarea:focus {
+  outline: none;
+
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(236, 38, 48, 0.15);
+}
+
+.collection-form-error {
+  padding: 9px 12px;
+
+  border: 1px solid rgba(236, 38, 48, 0.2);
+  border-radius: 9px;
+
+  background: rgba(236, 38, 48, 0.07);
+  color: var(--red);
+
+  font-size: 12px;
+}
+
+.collection-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.collection-form-cancel,
+.collection-form-save {
+  padding: 9px 16px;
+
+  border-radius: 10px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    opacity 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.collection-form-cancel {
+  border: 1px solid var(--glass-border);
+
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.collection-form-cancel:hover:not(:disabled) {
+  border-color: var(--red);
+}
+
+.collection-form-save {
+  border: none;
+
+  background: var(--red);
+  color: #ffffff;
+}
+
+.collection-form-save:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.collection-form-cancel:disabled,
+.collection-form-save:disabled {
+  opacity: 0.55;
+
+  cursor: default;
+}
+
+/* =========================================================
    ERROR
 ========================================================= */
 
@@ -336,6 +463,12 @@ body.dark .collections {
   font-size: clamp(17px, 4cqi, 22px);
 }
 
+/* Holds the "•••" button and its dropdown menu */
+
+.collection-menu-wrapper {
+  position: relative;
+}
+
 .collection-menu-btn {
   padding: 6px 8px;
   border: none;
@@ -351,8 +484,63 @@ body.dark .collections {
   transition: opacity 0.2s ease;
 }
 
-.collection-menu-btn:hover {
+.collection-menu-btn:hover,
+.collection-menu-btn[aria-expanded="true"] {
   opacity: 0.85;
+}
+
+.collection-menu {
+  position: absolute;
+
+  top: calc(100% + 4px);
+  right: 0;
+
+  z-index: 30;
+
+  display: flex;
+  flex-direction: column;
+
+  min-width: 140px;
+
+  padding: 5px;
+
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+
+  background: var(--bg-secondary);
+
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+}
+
+.collection-menu button {
+  padding: 9px 12px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: transparent;
+  color: var(--text-primary);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+
+  cursor: pointer;
+}
+
+.collection-menu button:hover:not(:disabled) {
+  background: var(--button-bg);
+}
+
+.collection-menu .collection-menu-danger {
+  color: var(--red);
+}
+
+.collection-menu button:disabled {
+  opacity: 0.6;
+
+  cursor: default;
 }
 
 /* ---------------------------------------------------------
@@ -428,13 +616,22 @@ body.dark .collections {
   line-height: 1.2;
 }
 
+/* "Open →" is a real button so keyboard users can open a collection */
 .collection-open {
+  padding: 0;
+
+  border: none;
+  background: none;
+
   color: var(--red);
 
+  font-family: inherit;
   font-size: 13px;
   font-size: clamp(11px, 2.7cqi, 13px);
   font-weight: 700;
   opacity: 0.9;
+
+  cursor: pointer;
 }
 
 /* ---------------------------------------------------------
@@ -478,7 +675,7 @@ body.dark .collections {
     padding: 0;
   }
 
-  .collection-menu-btn {
+  .collection-menu-wrapper {
     grid-column: 3;
     grid-row: 1;
     justify-self: end;
@@ -619,6 +816,50 @@ body.dark .collection-detail-header {
   gap: var(--movie-gap);
 
   margin-top: 28px;
+}
+
+/* One movie: its card (a link) and its Remove button */
+.collection-movie-item {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+
+  min-width: 0;
+}
+
+.collection-movie-remove {
+  padding: 8px 10px;
+
+  border: 1px solid var(--c-card-border);
+  border-radius: 10px;
+
+  background: transparent;
+  color: inherit;
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+
+  opacity: 0.7;
+  cursor: pointer;
+
+  transition:
+    opacity 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.collection-movie-remove:hover:not(:disabled) {
+  border-color: var(--red);
+  color: var(--red);
+  opacity: 1;
+}
+
+.collection-movie-remove:disabled {
+  opacity: 0.5;
+
+  cursor: default;
 }
 
 .collection-movie-link {

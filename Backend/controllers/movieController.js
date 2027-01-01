@@ -6,6 +6,15 @@ const {
   calculateRentalPrice,
 } = require("../utils/pricing");
 
+// Genres and filter options almost never change, so they are cached in memory.
+const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
+
+const genresCache = { data: null, expiresAt: 0 };
+const filtersCache = { data: null, expiresAt: 0 };
+
+// Longest list of names returned by the people search
+const PEOPLE_RESULT_LIMIT = 50;
+
 // A year filter is only valid when it is exactly four digits (e.g. 1999).
 // Partial input such as "19" is ignored instead of crashing the query.
 const parseYear = (value) => {
@@ -59,6 +68,11 @@ const getMovieById = async (req, res) => {
 // Api to get genre
 const getGenres = async (req, res) => {
   try {
+    // Serve the cached list while it is still fresh
+    if (genresCache.data && Date.now() < genresCache.expiresAt) {
+      return res.status(200).json(genresCache.data);
+    }
+
     const genres = await Movie.aggregate([
       {
         $unwind: "$genres",
@@ -77,6 +91,9 @@ const getGenres = async (req, res) => {
 
     const uniqueGenres = genres.map((genre) => genre._id);
 
+    genresCache.data = uniqueGenres;
+    genresCache.expiresAt = Date.now() + CACHE_TTL_MS;
+
     res.status(200).json(uniqueGenres);
   } catch (error) {
     console.error("Error fetching genres:", error.message);
@@ -90,6 +107,11 @@ const getGenres = async (req, res) => {
 // API to get all discover page filters
 const getFilters = async (req, res) => {
   try {
+    // Serve the cached filters while they are still fresh
+    if (filtersCache.data && Date.now() < filtersCache.expiresAt) {
+      return res.status(200).json(filtersCache.data);
+    }
+
     const [filters] = await Movie.aggregate([
       {
         $facet: {
@@ -159,7 +181,7 @@ const getFilters = async (req, res) => {
       },
     ]);
 
-    res.status(200).json({
+    const result = {
       genres: filters.genres.map((item) => item._id),
 
       languages: filters.languages.map((item) => item._id),
@@ -167,7 +189,12 @@ const getFilters = async (req, res) => {
       countries: filters.countries.map((item) => item._id),
 
       rated: filters.rated.map((item) => item._id),
-    });
+    };
+
+    filtersCache.data = result;
+    filtersCache.expiresAt = Date.now() + CACHE_TTL_MS;
+
+    res.status(200).json(result);
   } catch (error) {
     console.error("Error fetching filters:", error.message);
 
@@ -190,6 +217,13 @@ const getPeople = async (req, res) => {
       });
     }
 
+    // Too-short or non-text searches return nothing instead of every name
+    const searchText = typeof search === "string" ? search.trim() : "";
+
+    if (searchText.length < 2) {
+      return res.status(200).json([]);
+    }
+
     const people = await Movie.aggregate([
       {
         $unwind: `$${type}`,
@@ -198,7 +232,7 @@ const getPeople = async (req, res) => {
       {
         $match: {
           [type]: {
-            $regex: search,
+            $regex: searchText,
             $options: "i",
           },
         },
@@ -214,6 +248,10 @@ const getPeople = async (req, res) => {
         $sort: {
           _id: 1,
         },
+      },
+
+      {
+        $limit: PEOPLE_RESULT_LIMIT,
       },
     ]);
 
@@ -453,7 +491,10 @@ const getMovies = async (req, res) => {
 
     const skip = (currentPage - 1) * movieLimit;
 
-    // Sorting options
+    // Sorting options.
+    // Many movies share the same release date, rating, title or runtime, so
+    // every sort ends with _id as a tiebreaker. Without it the order of tied
+    // movies can change between requests and pages may repeat or skip movies.
     const sortOptions = {
       default: {
         _id: -1,
@@ -461,48 +502,62 @@ const getMovies = async (req, res) => {
 
       recent: {
         released: -1,
+        _id: -1,
       },
 
       oldest: {
         released: 1,
+        _id: 1,
       },
 
       updated: {
         lastupdated: -1,
+        _id: -1,
       },
 
       rating: {
         "imdb.rating": -1,
+        _id: -1,
       },
 
       ratingAsc: {
         "imdb.rating": 1,
+        _id: 1,
       },
 
       title: {
         title: 1,
+        _id: 1,
       },
 
       titleDesc: {
         title: -1,
+        _id: -1,
       },
 
       runtime: {
         runtime: -1,
+        _id: -1,
       },
     };
 
-    // Random movies
+    // Random movies.
+    // Each request is a fresh random draw. The real total is still reported,
+    // so the page shows the true number of matching movies and can paginate.
     if (sort === "random") {
-      const movies = await Movie.aggregate([
-        {
-          $match: query,
-        },
-        {
-          $sample: {
-            size: movieLimit,
+      const [movies, total] = await Promise.all([
+        Movie.aggregate([
+          {
+            $match: query,
           },
-        },
+          {
+            $sample: {
+              size: movieLimit,
+            },
+          },
+        ]),
+
+        Movie.countDocuments(query),
       ]);
 
       return res.status(200).json({
@@ -510,8 +565,8 @@ const getMovies = async (req, res) => {
         pagination: {
           page: currentPage,
           limit: movieLimit,
-          total: movies.length,
-          totalPages: 1,
+          total,
+          totalPages: Math.ceil(total / movieLimit),
         },
       });
     }
@@ -557,6 +612,10 @@ const getRelatedMovies = async (req, res) => {
 
     // Number of recommendations to return
     const recommendationLimit = 5;
+
+    // Only the best candidates are loaded from the database,
+    // instead of every movie that shares a genre.
+    const candidateLimit = 50;
 
     // Get the current movie
     const movie = await Movie.findById(id).select("genres");
@@ -604,11 +663,17 @@ const getRelatedMovies = async (req, res) => {
         },
       },
 
-      // Stronger genre matches come first
+      // Stronger genre matches come first (_id keeps the order stable)
       {
         $sort: {
           genreMatchCount: -1,
+          _id: 1,
         },
+      },
+
+      // Keep only the best candidates
+      {
+        $limit: candidateLimit,
       },
     ]);
 

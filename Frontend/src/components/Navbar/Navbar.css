@@ -171,6 +171,11 @@
   background: rgba(255, 255, 255, 0.15);
 }
 
+/* Hamburger button: only shown on phones */
+.navbar-menu-btn {
+  display: none;
+}
+
 /* =========================
    LOGIN
 ========================= */
@@ -294,6 +299,32 @@
 }
 
 /* =========================
+   LIGHT THEME, NON-HOME PAGES
+   The navbar sits on the light page background (not on a dark
+   hero image), so white text is unreadable there. Use the
+   theme's text colour instead. In the dark theme the text
+   colour is near-white, so nothing changes there.
+========================= */
+
+.navbar-page .navbar-links,
+.navbar-page .icon-btn {
+  color: var(--text-primary);
+}
+
+.navbar-page .profile-btn {
+  border-color: var(--glass-border);
+}
+
+body:not(.dark) .navbar-page .navbar-links li:hover {
+  color: #7a0a10;
+}
+
+body:not(.dark) .navbar-page .icon-btn:hover,
+body:not(.dark) .navbar-page .profile-btn:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+/* =========================
    TABLET
 ========================= */
 
@@ -402,9 +433,58 @@
     height: 30px;
   }
 
+  /* Links move into a menu opened by the hamburger button */
+  .navbar-menu-btn {
+    display: flex;
+  }
+
   .navbar-links {
-    gap: 0.55rem;
-    font-size: 0.72rem;
+    display: none;
+  }
+
+  .navbar-links.navbar-links-open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+
+    padding: 6px 16px 12px;
+
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+
+    border-bottom: 1px solid var(--glass-border);
+
+    box-shadow: 0 16px 30px rgba(0, 0, 0, 0.3);
+
+    font-size: 1rem;
+
+    z-index: 100;
+  }
+
+  .navbar-links-open li {
+    padding: 14px 4px;
+
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .navbar-links-open li:last-child {
+    border-bottom: none;
+  }
+
+  .navbar-links-open li a {
+    display: block;
+  }
+
+  .navbar-links-open .navbar-preference {
+    width: 100%;
+
+    text-align: left;
   }
 
   .navbar-actions {

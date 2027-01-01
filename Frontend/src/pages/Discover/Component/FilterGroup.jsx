@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 import "./FilterGroup.css";
 
 function FilterGroup({
@@ -6,16 +8,22 @@ function FilterGroup({
     onToggle,
     children,
 }) {
+    const bodyId = useId();
+
     return (
         <section className="filter-group">
 
             <button
+                type="button"
                 className="filter-group-header"
                 onClick={onToggle}
+                aria-expanded={isOpen}
+                aria-controls={bodyId}
             >
                 <span>{title}</span>
 
                 <span
+                    aria-hidden="true"
                     className={
                         isOpen
                         ? "arrow open"
@@ -27,7 +35,7 @@ function FilterGroup({
             </button>
 
             {isOpen && (
-                <div className="filter-group-body">
+                <div id={bodyId} className="filter-group-body">
                     {children}
                 </div>
             )}

@@ -40,11 +40,24 @@ const errorStyles = {
   },
 };
 
+// Lets Enter / Space activate the arrow elements like real buttons
+const activateOnKey = (event) => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    event.currentTarget.click();
+  }
+};
+
 function HeroSlider() {
   const [movies, setMovies] = useState([]);
   const [posterUrls, setPosterUrls] = useState({});
   const [status, setStatus] = useState("loading"); // "loading" | "ready" | "error"
   const [reloadKey, setReloadKey] = useState(0);
+
+  // People who ask their device to reduce motion get no auto-advancing slides
+  const prefersReducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   useEffect(() => {
     // Ignore the response if the component was left before it arrived
@@ -152,10 +165,15 @@ function HeroSlider() {
           crossFade: true,
         }}
         loop={movies.length > 1}
-        autoplay={{
-          delay: 4000,
-          disableOnInteraction: false,
-        }}
+        autoplay={
+          prefersReducedMotion
+            ? false
+            : {
+                delay: 4000,
+                disableOnInteraction: false,
+                pauseOnMouseEnter: true,
+              }
+        }
         pagination={{
           clickable: true,
           el: ".custom-pagination",
@@ -217,9 +235,26 @@ function HeroSlider() {
         ))}
       </Swiper>
 
-      {/* Navigation */}
-      <div className="custom-prev">❮</div>
-      <div className="custom-next">❯</div>
+      {/* Navigation (keyboard accessible) */}
+      <div
+        className="custom-prev"
+        role="button"
+        tabIndex={0}
+        aria-label="Previous movie"
+        onKeyDown={activateOnKey}
+      >
+        ❮
+      </div>
+
+      <div
+        className="custom-next"
+        role="button"
+        tabIndex={0}
+        aria-label="Next movie"
+        onKeyDown={activateOnKey}
+      >
+        ❯
+      </div>
 
       {/* Pagination */}
       <div className="custom-pagination"></div>

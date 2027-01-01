@@ -4,9 +4,25 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <meta
+      name="description"
+      content="CineLend is a movie rental website. Discover movies by genre, rating, year and more, and rent your next favorite film."
+    />
+    <meta name="theme-color" content="#141010" />
+    <title>CineLend – Movie Rental</title>
   </head>
   <body>
+    <script>
+      // Apply the saved theme before the first paint (prevents a light-theme flash)
+      try {
+        if (localStorage.getItem("theme") !== "light") {
+          document.body.classList.add("dark");
+        }
+      } catch (error) {
+        document.body.classList.add("dark");
+      }
+    </script>
+
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

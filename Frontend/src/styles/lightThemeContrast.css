@@ -1,0 +1,124 @@
+/* =========================================================
+   LIGHT THEME CONTRAST FIXES
+
+   Several components were styled with translucent WHITE
+   colours (borders, labels, buttons). That works on the dark
+   theme, but on the light theme those colours almost vanish.
+
+   Every rule below is prefixed with `body:not(.dark)`, so it
+   applies ONLY to the light theme and the dark theme is not
+   affected. The prefix also gives each rule enough weight to
+   win over the original component styles.
+========================================================= */
+
+/* ---------------------------------------------------------
+   Movie row arrows (Home)
+--------------------------------------------------------- */
+
+body:not(.dark) .nav-btn {
+  background: rgba(30, 20, 20, 0.72);
+  color: #ffffff;
+}
+
+body:not(.dark) .nav-btn:hover {
+  background: rgba(30, 20, 20, 0.9);
+}
+
+/* ---------------------------------------------------------
+   Footer
+--------------------------------------------------------- */
+
+body:not(.dark) .footer {
+  border-top-color: rgba(0, 0, 0, 0.16);
+}
+
+body:not(.dark) .footer-divider {
+  background: rgba(0, 0, 0, 0.16);
+}
+
+body:not(.dark) .footer-bottom {
+  border-top-color: rgba(0, 0, 0, 0.16);
+}
+
+/* ---------------------------------------------------------
+   Cart
+--------------------------------------------------------- */
+
+body:not(.dark) .cart-clear-button {
+  border-color: rgba(0, 0, 0, 0.22);
+}
+
+body:not(.dark) .cart-item-pricing span {
+  color: var(--text-secondary);
+}
+
+body:not(.dark) .cart-item-genres span {
+  background: rgba(0, 0, 0, 0.09);
+}
+
+body:not(.dark) .rental-options {
+  background: rgba(0, 0, 0, 0.07);
+  border-color: rgba(0, 0, 0, 0.14);
+}
+
+body:not(.dark) .rental-package {
+  border-color: rgba(0, 0, 0, 0.2);
+}
+
+body:not(.dark) .rental-selection {
+  border-top-color: rgba(0, 0, 0, 0.14);
+}
+
+/* ---------------------------------------------------------
+   Discover page + filter sidebar
+--------------------------------------------------------- */
+
+body:not(.dark) .discover-search,
+body:not(.dark) .discover-filters-toggle,
+body:not(.dark) .sort-button {
+  border-color: rgba(0, 0, 0, 0.2);
+}
+
+body:not(.dark) .results-header {
+  border-bottom-color: rgba(0, 0, 0, 0.14);
+}
+
+body:not(.dark) .discover-status {
+  border-color: rgba(0, 0, 0, 0.16);
+}
+
+body:not(.dark) .pagination {
+  border-top-color: rgba(0, 0, 0, 0.14);
+}
+
+body:not(.dark) .discover-filters {
+  border-color: rgba(0, 0, 0, 0.16);
+}
+
+body:not(.dark) .filter-group {
+  border-bottom-color: rgba(0, 0, 0, 0.14);
+}
+
+body:not(.dark) .range-filter input {
+  border-color: rgba(0, 0, 0, 0.22);
+  background: rgba(255, 255, 255, 0.4);
+}
+
+body:not(.dark) .filter-checkbox:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* ---------------------------------------------------------
+   Profile: inactive tabs and "Back" links were drawn at
+   about 50% opacity, which is too faint on the light theme
+--------------------------------------------------------- */
+
+body:not(.dark) .profile-navigation button:not(.active) {
+  opacity: 0.85;
+}
+
+body:not(.dark) .collections-back-btn,
+body:not(.dark) .comments-back-btn,
+body:not(.dark) .account-back-btn {
+  opacity: 0.8;
+}

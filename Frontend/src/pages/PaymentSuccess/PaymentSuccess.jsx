@@ -91,7 +91,11 @@ const PaymentSuccess = () => {
 
         {/* Actions */}
         <div className="payment-success-actions">
-          <Link to="/profile" className="payment-success-button">
+          <Link
+            to="/profile"
+            state={{ section: "rented" }}
+            className="payment-success-button"
+          >
             View My Rentals
           </Link>
 
